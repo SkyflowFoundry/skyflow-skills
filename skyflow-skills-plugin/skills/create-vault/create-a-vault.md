@@ -13,15 +13,15 @@ This guide helps you create your first Skyflow vault. You can use Studio or APIs
 
 <Tabs>
   <Tab title="Studio">
-    * [Sign in](/docs/resources/sign-in) to your Skyflow account. If you don't have an account,
+    * [Sign in](https://docs.skyflow.com/docs/resources/sign-in) to your Skyflow account. If you don't have an account,
       [sign up for a free trial](https://www.skyflow.com/try-skyflow).
   </Tab>
 
   <Tab title="API">
-    * [Sign in](/docs/resources/sign-in) to your Skyflow account. If you don't have an account,
+    * [Sign in](https://docs.skyflow.com/docs/resources/sign-in) to your Skyflow account. If you don't have an account,
       [sign up for a free trial](https://www.skyflow.com/try-skyflow).
 
-    * A bearer token to authenticate API calls. For a short-lived token, use the following process. To generate tokens from service accounts, see [Authenticate](/docs/fundamentals/api-authentication).
+    * A bearer token to authenticate API calls. For a short-lived token, use the following process. To generate tokens from service accounts, see [Authenticate](https://docs.skyflow.com/docs/fundamentals/api-authentication).
 
       [comment]: # "test {\"id\":\"bearer-token-studio\", \"setup\":\"../tests/studio-setup.spec.json\"} "
 
@@ -108,7 +108,7 @@ The following table details the available templates.
   </Tab>
 
   <Tab title="API">
-    To create a vault using a template, call [List Vault Templates](/api/management/vault-templates/vault-template-service-list-vault-templates) to retrieve the available templates.
+    To create a vault using a template, call [List Vault Templates](https://docs.skyflow.com/api/management/vault-templates/vault-template-service-list-vault-templates) to retrieve the available templates.
 
     ```bash
     curl -s -X GET "$MANAGEMENT_URL/v1/vault-templates?accountID=$ACCOUNT_ID" \
@@ -147,7 +147,7 @@ The following table details the available templates.
 
 ## Create a vault schema
 
-You can create a vault by uploading a vault schema directly to Skyflow. Schema files must be in JSON format and can't exceed 15 MB. Visit the list of [Vault settings](/docs/vaults/vault-settings) to set your schema accordingly.
+You can create a vault by uploading a vault schema directly to Skyflow. Schema files must be in JSON format and can't exceed 15 MB. Visit the list of [Vault settings](https://docs.skyflow.com/docs/vaults/vault-settings) to set your schema accordingly.
 
 The following example is a sample schema:
 
@@ -356,7 +356,7 @@ If you want to edit your schema after creating the vault, you can return to the 
   reference the old name will no longer work correctly. Policies use explicit
   `table.column` references and are not automatically updated when you change
   the schema. After renaming columns or tables, review and update your
-  [policies](/docs/governance/policies/catalog) to use the new names.
+  [policies](https://docs.skyflow.com/docs/governance/policies/catalog) to use the new names.
 </Warning>
 
 <Tabs>
@@ -372,7 +372,7 @@ If you want to edit your schema after creating the vault, you can return to the 
   </Tab>
 
   <Tab title="API">
-    When you create a vault or edit a vault's schema, there are various [settings](/docs/vaults/vault-settings) (represented as tags in the [Management API](/api/management)) that define field behaviors.
+    When you create a vault or edit a vault's schema, there are various [settings](https://docs.skyflow.com/docs/vaults/vault-settings) (represented as tags in the [Management API](https://docs.skyflow.com/api/management)) that define field behaviors.
 
     To return the latest vault schema, run the following command:
 
@@ -443,7 +443,7 @@ Now you can configure the settings for the new column:
     | Aggregation         | AVG, COUNT, MAX, MIN, SUM |
     | Comparison          | >, \<, ORDER BY           |
 
-  * If you don't use column-level encryption, you can perform all operations on the column. Note that [substring matching](/docs/vaults/query-data#substring-matching) with the `LIKE` and `ILIKE` requires additional configuration.
+  * If you don't use column-level encryption, you can perform all operations on the column. Note that [substring matching](https://docs.skyflow.com/docs/vaults/query-data#substring-matching) with the `LIKE` and `ILIKE` requires additional configuration.
     <Note>
       **Note**: You can't change encryption settings after you insert data into
       the column.
@@ -478,8 +478,8 @@ The table below summarizes the permissions for each role:
 | Create, update, & delete service accounts     |              |              | ✅           |
 | Create, update, & delete roles & policies     |              |              | ✅           |
 
-You can also define custom roles and policies. See [Data governance](/docs/governance/overview).
+You can also define custom roles and policies. See [Data governance](https://docs.skyflow.com/docs/governance/overview).
 
 ## Next steps
 
-Learn more about [vault settings](/docs/vaults/vault-settings), [explore what Skyflow can do](/docs/fundamentals/explore-skyflow), or learn how to [authenticate with Skyflow](/docs/fundamentals/api-authentication).
+Learn more about [vault settings](https://docs.skyflow.com/docs/vaults/vault-settings), [explore what Skyflow can do](https://docs.skyflow.com/docs/fundamentals/explore-skyflow), or learn how to [authenticate with Skyflow](https://docs.skyflow.com/docs/fundamentals/api-authentication).
