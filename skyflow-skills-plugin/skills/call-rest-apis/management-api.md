@@ -2,7 +2,7 @@
 
 The Management API handles vault administration: creating vaults, managing schemas, configuring policies, and accessing audit logs.
 
-**Base URL**: `https://manage.skyflowapis.com/v1`
+**Base URL**: `$MANAGEMENT_URL` — `https://manage.skyflowapis.com` for trial and production, `https://manage.skyflowapis-preview.com` for sandbox. Paths below include the version prefix (`/v1/...`, `/v2/...`).
 
 **Authentication**: Bearer token with management permissions
 
@@ -20,7 +20,7 @@ Generates a Bearer token for authenticating with Skyflow APIs. This endpoint doe
 **How it works**: You create a signed JWT assertion using your service account credentials, then exchange it for a bearer token.
 
 ```bash
-curl -X POST "https://manage.skyflowapis.com/v1/auth/sa/oauth/token" \
+curl -X POST "$MANAGEMENT_URL/v1/auth/sa/oauth/token" \
   -H "Content-Type: application/json" \
   -d '{
     "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
@@ -49,9 +49,9 @@ curl -X POST "https://manage.skyflowapis.com/v1/auth/sa/oauth/token" \
 
 The `assertion` JWT must include these claims:
 
-- `iss`: Your service account's client ID
-- `key`: Your key ID
-- `aud`: `https://manage.skyflowapis.com`
+- `iss`: Your service account's client ID (`clientID` in the credentials file)
+- `key`: Your key ID (`keyID`)
+- `aud`: The token URI (`tokenURI` in the credentials file), for example `https://manage.skyflowapis.com/v1/auth/sa/oauth/token`
 - `exp`: Expiration timestamp (typically 1 hour from now)
 - `sub`: Your service account's client ID
 
@@ -77,9 +77,9 @@ Tokens are typically valid for 60 minutes. Cache and reuse until near expiry.
 Returns all vaults accessible to the authenticated user.
 
 ```bash
-curl -X GET "https://manage.skyflowapis.com/v1/vaults?limit=25&offset=0" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "X-SKYFLOW-ACCOUNT-ID: $ACCOUNT_ID"
+curl -X GET "$MANAGEMENT_URL/v1/vaults?limit=25&offset=0" \
+  -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
+  -H "X-SKYFLOW-ACCOUNT-ID: $SKYFLOW_ACCOUNT_ID"
 ```
 
 **Response**:
@@ -120,12 +120,12 @@ Creates a new vault. You can create from a template or with a custom schema.
 ### Create from Template
 
 ```bash
-curl -X POST "https://manage.skyflowapis.com/v1/vaults" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "X-SKYFLOW-ACCOUNT-ID: $ACCOUNT_ID" \
+curl -X POST "$MANAGEMENT_URL/v1/vaults" \
+  -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
+  -H "X-SKYFLOW-ACCOUNT-ID: $SKYFLOW_ACCOUNT_ID" \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "my_vault",
+    "name": "myvault",
     "description": "Production PII vault",
     "templateID": "TEMPLATE_ID",
     "workspaceID": "WORKSPACE_ID"
@@ -135,12 +135,12 @@ curl -X POST "https://manage.skyflowapis.com/v1/vaults" \
 ### Create with Custom Schema
 
 ```bash
-curl -X POST "https://manage.skyflowapis.com/v1/vaults" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "X-SKYFLOW-ACCOUNT-ID: $ACCOUNT_ID" \
+curl -X POST "$MANAGEMENT_URL/v1/vaults" \
+  -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
+  -H "X-SKYFLOW-ACCOUNT-ID: $SKYFLOW_ACCOUNT_ID" \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "my_vault",
+    "name": "mycustomvault",
     "description": "Custom vault with PII table",
     "workspaceID": "WORKSPACE_ID",
     "vaultSchema": {
@@ -153,7 +153,8 @@ curl -X POST "https://manage.skyflowapis.com/v1/vaults" \
             {"name": "ssn", "datatype": "DT_STRING"}
           ]
         }
-      ]
+      ],
+      "tags": []
     }
   }'
 ```
@@ -187,9 +188,9 @@ curl -X POST "https://manage.skyflowapis.com/v1/vaults" \
 Creates access control policies for a specified resource (vault, workspace, etc.).
 
 ```bash
-curl -X POST "https://manage.skyflowapis.com/v1/policies" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "X-SKYFLOW-ACCOUNT-ID: $ACCOUNT_ID" \
+curl -X POST "$MANAGEMENT_URL/v1/policies" \
+  -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
+  -H "X-SKYFLOW-ACCOUNT-ID: $SKYFLOW_ACCOUNT_ID" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "read_pii_policy",
@@ -231,9 +232,9 @@ curl -X POST "https://manage.skyflowapis.com/v1/policies" \
 Retrieves audit trail of vault and account operations.
 
 ```bash
-curl -X GET "https://manage.skyflowapis.com/v1/audit/events?filterOps.accountID=$ACCOUNT_ID&filterOps.startTime=2024-01-01T00:00:00Z&filterOps.endTime=2024-01-31T23:59:59Z&limit=100" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "X-SKYFLOW-ACCOUNT-ID: $ACCOUNT_ID"
+curl -X GET "$MANAGEMENT_URL/v1/audit/events?filterOps.accountID=$SKYFLOW_ACCOUNT_ID&filterOps.startTime=2024-01-01T00:00:00Z&filterOps.endTime=2024-01-31T23:59:59Z&limit=100" \
+  -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
+  -H "X-SKYFLOW-ACCOUNT-ID: $SKYFLOW_ACCOUNT_ID"
 ```
 
 **Response**:
@@ -269,3 +270,41 @@ curl -X GET "https://manage.skyflowapis.com/v1/audit/events?filterOps.accountID=
 - `filterOps.context.actor`: Filter by user or service account ID
 - `limit`: Results per page (default: 25)
 - `offset`: Pagination offset
+
+---
+
+## DETECT CONFIGURATIONS (V2)
+
+Stored Detect configurations live on the Management API. Detect v2 de-identify calls reference them by `configurationId`.
+
+| Operation | Method | Endpoint | operationId |
+| --- | --- | --- | --- |
+| Create | POST | `/v2/detect/configurations` | `create-detect-config-v2` |
+| Get | GET | `/v2/detect/configurations/{configurationId}` | `get-detect-config-v2` |
+| List by vault | GET | `/v2/detect/configurations/vaults/{vaultId}` | `list-detect-configs-v2` |
+| Update (full replace) | PUT | `/v2/detect/configurations/{configurationId}` | `update-detect-config-v2` |
+| Delete | DELETE | `/v2/detect/configurations/{configurationId}` | `delete-detect-config-v2` |
+
+The V1 configuration endpoints (`/v1/detect/configurations/...`) are deprecated. Field reference, validation rules, and complete examples → [detect-configurations.md](detect-configurations.md).
+
+---
+
+## PIPELINES
+
+Pipelines move files of data into, out of, or through a vault in bulk (import, tokenize, detokenize, de-identify). They're managed on the Management API.
+
+| Operation | Method | Endpoint | operationId |
+| --- | --- | --- | --- |
+| Create pipeline | POST | `/v1/pipelines` | `create-pipeline` |
+| List pipelines | GET | `/v1/pipelines` | `list-pipelines` |
+| Get pipeline | GET | `/v1/pipelines/{ID}` | `get-pipeline` |
+| Update pipeline | PATCH | `/v1/pipelines/{ID}` | `update-pipeline` |
+| Delete pipeline | DELETE | `/v1/pipelines/{ID}` | `delete-pipeline` |
+| Run pipeline | POST | `/v1/pipelines/{ID}/run` | `run-pipeline` |
+| Get run | GET | `/v1/pipelines/{pipelineID}/runs/{ID}` | `get-pipeline-run` |
+| List runs | GET | `/v1/pipelines/{pipelineID}/runs` | `list-pipeline-runs` |
+| Stop run | POST | `/v1/pipelines/{ID}/runs/{runID}/stop` | `stop-pipeline-run` |
+| PGP encryption keys | GET/POST/PUT/DELETE | `/v1/accounts/{accountID}/pipelines/encryptionKeys[/{ID}[/rotate]]` | `AccountService_*PipelineEncryptionKey*` |
+
+Full reference, action/format matrix, and examples → [pipelines-api.md](pipelines-api.md). Step-by-step workflows → the **run-pipelines** skill.
+

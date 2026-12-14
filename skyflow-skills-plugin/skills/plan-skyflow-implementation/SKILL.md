@@ -48,6 +48,7 @@ When helping users plan their Skyflow implementation, gather this information:
 | **Healthcare/PHI** | HIPAA compliance, audit logging | 6-8 weeks |
 | **Identity/KYC** | Document storage, verification | 4-6 weeks |
 | **AI/LLM Data** | De-identification, Detect API | 3-4 weeks |
+| **Bulk Data De-identification** | Detect configurations, Pipelines | 3-5 weeks |
 | **General PII** | Customer data protection | 3-5 weeks |
 
 See [use-case-patterns.md](use-case-patterns.md) for detailed patterns.
@@ -82,6 +83,8 @@ If the user has a codebase, run the **inventory-sensitive-data** skill first to 
 ### 1.2 Design Vault Schema
 
 **Goal**: Create an optimized schema for your data.
+
+**Classic vault or Flow Vault?** Flow Vault is Skyflow's next-generation vault: named token groups (deterministic, format-preserving, right-to-forget), unique-column upserts, JSON and file columns, HMAC hashing, and row-level policies with context. Choose with the user and their Skyflow contact; then design with **create-vault** (classic) or **create-flow-vault** (Flow Vault).
 
 #### Schema Design Checklist
 
@@ -190,7 +193,8 @@ Where will Skyflow operations run?
 | **Tokenize on write** | Protect data at ingestion | Insert API, store tokens |
 | **Proxy through Skyflow** | Keep PII out of your systems | Connections API |
 | **Detokenize on read** | Authorized access to PII | Detokenize API |
-| **De-identify text** | LLM/AI data protection | Detect API |
+| **De-identify text** | LLM/AI data protection | Detect API (see **deidentify-sensitive-data**) |
+| **De-identify files at scale** | Documents, transcripts, datasets | Detect configurations + Pipelines (see **run-pipelines**) |
 
 ### 2.4 Client-Side Integration
 
@@ -272,7 +276,7 @@ See [security-checklist.md](security-checklist.md) for the complete security rev
 
 | Approach | Use Case | Complexity |
 |----------|----------|------------|
-| **Batch import** | One-time historical data | Medium |
+| **Batch import** | One-time historical data | Medium — use a Pipeline (`IMPORT`/`TOKENIZE`) for large files; see **run-pipelines** |
 | **Incremental sync** | Ongoing synchronization | High |
 | **Cutover** | New data only, deprecate old | Low |
 

@@ -58,8 +58,9 @@ This guide helps you create your first Skyflow vault. You can use Studio or APIs
     export TOKEN=$TOKEN
     export WORKSPACE_ID=$WORKSPACE_ID
     export VAULT_NAME=$VAULT_NAME
-    export SCHEMA=$SCHEMA
-    export TAGS=$TAGS
+    # JSON arrays for custom vaults, e.g. from a sample schema file:
+    export SCHEMAS="$(jq -c '.schemas' vault-samples/pii_data.json)"
+    export TAGS="$(jq -c '.tags' vault-samples/pii_data.json)"
     ```
   </Tab>
 </Tabs>
@@ -323,9 +324,10 @@ To create a custom vault, you can start from scratch or upload your schema file 
     -H "Authorization: Bearer $TOKEN" \
     -d '{
       "name": "'"$VAULT_NAME"'",
+      "workspaceID": "'"$WORKSPACE_ID"'",
       "vaultSchema": {
-       "schema": "'"$SCHEMA"'",
-       "tags": "'"$TAGS"'"
+       "schemas": '"$SCHEMAS"',
+       "tags": '"$TAGS"'
       }
     }'
     ```
@@ -375,11 +377,10 @@ If you want to edit your schema after creating the vault, you can return to the 
     To return the latest vault schema, run the following command:
 
     ```bash
-    curl -s -X GET "$MANAGEMENT_URL/v1/vaults/$VAULT_ID/" \
-    -H "X-SKYFLOW-ACCOUNT-ID: $ACCOUNT_ID"
-    -H "Content-Type: application/json" \
+    curl -s -X GET "$MANAGEMENT_URL/v1/vaults/$VAULT_ID" \
+    -H "X-SKYFLOW-ACCOUNT-ID: $ACCOUNT_ID" \
     -H "Accept: application/json" \
-    -H "Authorization: Bearer $TOKEN" \
+    -H "Authorization: Bearer $TOKEN"
     ```
 
     Using the returned `schema` and `tags`, your vault schema accordingly.
@@ -387,15 +388,15 @@ If you want to edit your schema after creating the vault, you can return to the 
     Run the following command to update your vault with the new schema:
 
     ```bash
-    curl -s -X PATCH "$MANAGEMENT_URL/v1/vaults" \
+    curl -s -X PATCH "$MANAGEMENT_URL/v1/vaults/$VAULT_ID" \
     -H "X-SKYFLOW-ACCOUNT-ID: $ACCOUNT_ID" \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
     -H "Authorization: Bearer $TOKEN" \
     -d'{
       "vaultSchema": {
-       "schemas": "'"$SCHEMAS"'",
-       "tags": "'"$TAGS"'"
+       "schemas": '"$SCHEMAS"',
+       "tags": '"$TAGS"'
       }
     }'
     ```

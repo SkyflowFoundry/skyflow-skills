@@ -9,7 +9,10 @@ Locate the OpenAPI spec for the API you're documenting:
 | API Guide           | OpenAPI Spec              |
 | ------------------- | ------------------------- |
 | `management-api.md` | `management.openapi.json` |
-| `vault-api.md`      | `data.openapi.json`       |
+| `data-api.md`       | `data.openapi.json`       |
+| `flow-vault-api.md` | `flow-vault.openapi.json` |
+| `detect-configurations.md` | `management.openapi.json` |
+| `pipelines-api.md`  | `management.openapi.json` |
 | `detect-api.md`     | `detect.openapi.json`     |
 
 ## 2. Find the Operation

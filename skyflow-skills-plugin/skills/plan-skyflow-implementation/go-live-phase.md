@@ -152,6 +152,8 @@ Contact Skyflow for a security review before production launch:
 
 ## Data Migration
 
+> **Large datasets:** for files with many records (CSV, Parquet, JSON, fixed-width, and others in S3 or SFTP), a Skyflow Pipeline (`IMPORT` or `TOKENIZE`) loads and tokenizes them without custom scripts and reports bad rows in error files. See the **run-pipelines** skill. The script approach below fits smaller datasets or custom transformations.
+
 ### Migration Strategy Selection
 
 | Strategy | Use Case | Complexity | Risk |

@@ -28,7 +28,11 @@ This repository publishes a single, skills-only plugin to several agent hosts fr
     └── skills/                           # Agent Skills
         ├── call-rest-apis/
         │   └── SKILL.md
+        ├── create-flow-vault/
+        │   └── SKILL.md
         ├── create-vault/
+        │   └── SKILL.md
+        ├── deidentify-sensitive-data/
         │   └── SKILL.md
         ├── get-started/
         │   └── SKILL.md
@@ -40,7 +44,9 @@ This repository publishes a single, skills-only plugin to several agent hosts fr
         │   └── SKILL.md
         ├── quickstart-js-browser/
         │   └── SKILL.md
-        └── quickstart-node/
+        ├── quickstart-node/
+        │   └── SKILL.md
+        └── run-pipelines/
             └── SKILL.md
 ```
 
