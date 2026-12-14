@@ -1,0 +1,151 @@
+{
+  "name": "customer_pii",
+  "description": "Customer PII for the onboarding service",
+  "workspaceID": "YOUR_WORKSPACE_ID",
+  "dryRun": true,
+  "schema": {
+    "vaultType": "STRUCTURED",
+    "tables": [
+      {
+        "name": "customers",
+        "unique": [
+          { "values": ["email"] }
+        ]
+      },
+      {
+        "name": "customer_notes",
+        "unique": [
+          { "values": ["customer_email", "note_id"] }
+        ],
+        "deleteTTL": "365"
+      }
+    ],
+    "columns": [
+      {
+        "name": "email",
+        "tableName": "customers",
+        "dataType": "STRING",
+        "notNull": true,
+        "tokenGroups": ["email_det_rtf"],
+        "inputValidation": ["^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"],
+        "redactions": ["email_mask"]
+      },
+      {
+        "name": "full_name",
+        "tableName": "customers",
+        "dataType": "STRING",
+        "tokenGroups": ["name_det"]
+      },
+      {
+        "name": "ssn",
+        "tableName": "customers",
+        "dataType": "STRING",
+        "tokenGroups": ["ssn_fpt"],
+        "inputValidation": ["^\\d{3}-\\d{2}-\\d{4}$"],
+        "redactions": ["ssn_last4"],
+        "hashings": ["ssn_hash"]
+      },
+      {
+        "name": "phone",
+        "tableName": "customers",
+        "dataType": "STRING",
+        "tokenGroups": ["pii_nondet"]
+      },
+      {
+        "name": "date_of_birth",
+        "tableName": "customers",
+        "dataType": "STRING",
+        "tokenGroups": ["pii_nondet"],
+        "inputValidation": ["^\\d{4}-\\d{2}-\\d{2}$"]
+      },
+      {
+        "name": "account_number",
+        "tableName": "customers",
+        "dataType": "STRING",
+        "description": "Long numeric ID kept as STRING so every digit is preserved",
+        "tokenGroups": ["account_det_rtf"]
+      },
+      {
+        "name": "loyalty_points",
+        "tableName": "customers",
+        "dataType": "NUMBER",
+        "operations": ["EXACT_MATCH", "RANGE"]
+      },
+      {
+        "name": "owner_id",
+        "tableName": "customers",
+        "dataType": "STRING",
+        "description": "Internal user ID that row-filter policies compare with $ctx"
+      },
+      {
+        "name": "customer_email",
+        "tableName": "customer_notes",
+        "dataType": "STRING",
+        "notNull": true,
+        "tokenGroups": ["email_det_rtf"]
+      },
+      {
+        "name": "note_id",
+        "tableName": "customer_notes",
+        "dataType": "STRING",
+        "notNull": true
+      },
+      {
+        "name": "note",
+        "tableName": "customer_notes",
+        "dataType": "STRING",
+        "tokenGroups": ["pii_nondet"]
+      }
+    ],
+    "tokenGroup": [
+      {
+        "name": "email_det_rtf",
+        "type": "DETERMINISTIC",
+        "rightToForget": true,
+        "constraints": {
+          "dataType": "STRING",
+          "redactions": ["email_mask"]
+        }
+      },
+      {
+        "name": "name_det",
+        "type": "DETERMINISTIC",
+        "rightToForget": true
+      },
+      {
+        "name": "ssn_fpt",
+        "type": "DETERMINISTIC",
+        "format": "FPT",
+        "regex": "^[A-Za-z0-9]{10}$",
+        "rightToForget": true
+      },
+      {
+        "name": "account_det_rtf",
+        "type": "DETERMINISTIC",
+        "rightToForget": true
+      },
+      {
+        "name": "pii_nondet",
+        "type": "NONDETERMINISTIC"
+      }
+    ],
+    "redactions": [
+      {
+        "name": "ssn_last4",
+        "findPattern": "^\\d{3}-\\d{2}",
+        "replacePattern": "XXX-XX"
+      },
+      {
+        "name": "email_mask",
+        "findPattern": "^[^@]+",
+        "replacePattern": "xxxx"
+      }
+    ],
+    "hashings": [
+      {
+        "name": "ssn_hash",
+        "algorithm": "SHA256"
+      }
+    ]
+  }
+}

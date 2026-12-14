@@ -10,7 +10,7 @@ Locate the OpenAPI spec for the API you're documenting:
 | ------------------- | ------------------------- |
 | `management-api.md` | `management.openapi.json` |
 | `data-api.md`       | `data.openapi.json`       |
-| `flow-vault-api.md` | `flow-vault.openapi.json` |
+| `flow-vault-api.md` (index), `flow-vault-data-api.md`, `flow-vault-management-api.md` | `flow-vault.openapi.json` |
 | `detect-configurations.md` | `management.openapi.json` |
 | `pipelines-api.md`  | `management.openapi.json` |
 | `detect-api.md`     | `detect.openapi.json`     |

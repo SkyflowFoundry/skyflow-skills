@@ -1,0 +1,75 @@
+{
+  "name": "user_profiles",
+  "description": "User profiles stored as JSON with protected paths",
+  "workspaceID": "YOUR_WORKSPACE_ID",
+  "dryRun": true,
+  "schema": {
+    "vaultType": "STRUCTURED",
+    "tables": [
+      {
+        "name": "profiles",
+        "unique": [
+          { "values": ["user_id"] }
+        ]
+      }
+    ],
+    "columns": [
+      {
+        "name": "user_id",
+        "tableName": "profiles",
+        "dataType": "STRING",
+        "notNull": true
+      },
+      {
+        "name": "profile",
+        "tableName": "profiles",
+        "dataType": "JSON",
+        "inner": [
+          {
+            "path": "email",
+            "tokenGroups": ["profile_email_det_rtf"],
+            "operations": ["EXACT_MATCH"]
+          },
+          {
+            "path": "address.city",
+            "operations": ["EXACT_MATCH"]
+          },
+          {
+            "path": "address.postal_code",
+            "tokenGroups": ["postal_fpt"]
+          },
+          {
+            "path": "phones[0].number",
+            "tokenGroups": ["profile_nondet"]
+          },
+          {
+            "path": "tier",
+            "operations": ["EXACT_MATCH"]
+          }
+        ]
+      },
+      {
+        "name": "marketing_opt_in",
+        "tableName": "profiles",
+        "dataType": "BOOL"
+      }
+    ],
+    "tokenGroup": [
+      {
+        "name": "profile_email_det_rtf",
+        "type": "DETERMINISTIC",
+        "rightToForget": true
+      },
+      {
+        "name": "postal_fpt",
+        "type": "DETERMINISTIC",
+        "format": "FPT",
+        "regex": "^[0-9]{5}$"
+      },
+      {
+        "name": "profile_nondet",
+        "type": "NONDETERMINISTIC"
+      }
+    ]
+  }
+}
