@@ -626,16 +626,16 @@ curl -X POST "$MANAGEMENT_URL/v1/accounts/$SKYFLOW_ACCOUNT_ID/pipelines/encrypti
   -d @-
 ```
 
-The body that sends, with an uploaded private key instead (for decrypting files your partner encrypted to your own key):
+To upload your own private key instead (for decrypting files your partner encrypted to your key), read both secrets from files or the environment so neither appears in shell history or scripts:
 
-```json
-{
-  "encryptionProtocol": "PGP",
-  "pgpKey": {
-    "privateKey": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\nlQdGBGV3x2kBEAC7q0examplekeymaterial\n-----END PGP PRIVATE KEY BLOCK-----",
-    "passphrase": "correct-horse-battery-staple"
-  }
-}
+```bash
+jq -n --rawfile key my-private.asc --arg pass "$PGP_PASSPHRASE" \
+  '{encryptionProtocol: "PGP", pgpKey: {privateKey: $key, passphrase: $pass}}' |
+curl -X POST "$MANAGEMENT_URL/v1/accounts/$SKYFLOW_ACCOUNT_ID/pipelines/encryptionKeys" \
+  -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
+  -H "X-SKYFLOW-ACCOUNT-ID: $SKYFLOW_ACCOUNT_ID" \
+  -H "Content-Type: application/json" \
+  -d @-
 ```
 
 **Response**:

@@ -584,6 +584,7 @@ Use exact Detect enum values. Full list and PII/PCI/PHI groups: [entity-types.md
 - [ ] Guardrails checked on prompts (and optionally on model output)
 - [ ] System prompt tells the model to keep bracketed tokens unchanged
 - [ ] Re-identification uses scoped credentials and a detokenize policy; `redactionLevel` for partial reveal
+- [ ] Only tokens issued for the current conversation are re-identified (allowlist from the de-identify response; strip other token-shaped strings from model output)
 - [ ] Logging excludes raw prompts and re-identified responses
 
 ---

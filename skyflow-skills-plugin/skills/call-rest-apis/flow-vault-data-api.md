@@ -444,7 +444,7 @@ curl -X POST "$FLOW_VAULT_URL/v2/tokens/detokenize" \
 }
 ```
 
-An unknown or expired token comes back as a per-token `404` with `"error": "Token not found."`.
+An unknown or expired token comes back as a per-token item with `httpCode` `404` and an `error` message such as `Detokenize failed. Token <token> is invalid. Specify a valid token.` Match on `httpCode`, not the message text.
 
 **Request body**:
 

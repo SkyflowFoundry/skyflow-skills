@@ -17,23 +17,29 @@ Pipelines reach your bucket by assuming a role in your AWS account (cross-accoun
 
 ### 1. Create the permissions policy
 
-Scope the role to one bucket. Include **both** the bucket ARN and the object ARN (`/*`): the first covers listing the bucket, the second covers reading and writing objects. A policy with only the bucket ARN lets the run list files but fail to read or write them.
+Scope the role to one bucket and grant only what pipelines need: listing the bucket, and reading and writing objects. Cover **both** the bucket ARN and the object ARN (`/*`). A policy with only the bucket ARN lets the run list files but fail to read or write them.
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
+      "Sid": "ListBucket",
       "Effect": "Allow",
-      "Action": "s3:*",
-      "Resource": [
-        "arn:aws:s3:::acme-skyflow-inbound",
-        "arn:aws:s3:::acme-skyflow-inbound/*"
-      ]
+      "Action": ["s3:ListBucket", "s3:GetBucketLocation"],
+      "Resource": "arn:aws:s3:::acme-skyflow-inbound"
+    },
+    {
+      "Sid": "ReadWriteObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:AbortMultipartUpload"],
+      "Resource": "arn:aws:s3:::acme-skyflow-inbound/*"
     }
   ]
 }
 ```
+
+The Skyflow docs show a broader `"Action": "s3:*"` policy. Prefer the least-privilege version above (it doesn't let the role delete the bucket or change its policy); if a test run fails with an access error you can't otherwise explain, compare against the docs policy with your Skyflow contact. A source-only bucket can drop `s3:PutObject` and `s3:AbortMultipartUpload`.
 
 Using one bucket for source and another for destination? Either list both buckets (each with and without `/*`) in one role, or create a role per bucket and use each role's ARN on the matching datastore.
 

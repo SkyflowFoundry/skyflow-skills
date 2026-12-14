@@ -16,7 +16,7 @@ Most mistakes come from calling the right path on the wrong host. Identify the A
 | Store, read, tokenize, detokenize, query data in a **classic Skyflow Vault** | Data API | Vault URL `https://<clusterId>.vault.skyflowapis.com` (`$VAULT_URL`) | [data-api.md](data-api.md) |
 | Do the same in a **Flow Vault** | Flow Vault data plane | `https://<identifier>.skyvault.skyflowapis.com` (`$FLOW_VAULT_URL`) | [flow-vault-api.md](flow-vault-api.md) |
 | Manage a Flow Vault (schema, policies, roles, service accounts) | Flow Vault control plane | `https://<identifier>.skyflowapis.com` (`$FLOW_MANAGEMENT_URL`) | [flow-vault-api.md](flow-vault-api.md) |
-| De-identify or re-identify text, documents, images, audio; guardrails | Detect API (v2) | Vault URL (`$VAULT_URL`) | [detect-api.md](detect-api.md) |
+| De-identify or re-identify text, documents, images, audio; guardrails | Detect API (v2) | Vault URL (`$VAULT_URL`); Flow Vault customers confirm the Detect host in Studio or with Skyflow | [detect-api.md](detect-api.md) |
 | Create and manage stored Detect configurations | Management API | `https://manage.skyflowapis.com` (`$MANAGEMENT_URL`) | [detect-configurations.md](detect-configurations.md) |
 | Run bulk file jobs (import, tokenize, detokenize, de-identify) | Pipelines (Management API) | `$MANAGEMENT_URL` | [pipelines-api.md](pipelines-api.md) |
 | Classic vaults, policies, service accounts, audit, bearer tokens | Management API | `$MANAGEMENT_URL` | [management-api.md](management-api.md) |
@@ -96,7 +96,7 @@ curl -X POST "$MANAGEMENT_URL/v1/auth/sa/oauth/token" \
 }
 ```
 
-Flow Vault exchanges tokens on its control-plane host; see [flow-vault-api.md](flow-vault-api.md). Most Management and all Flow Vault calls also need `X-SKYFLOW-ACCOUNT-ID: $SKYFLOW_ACCOUNT_ID`.
+Send the JWT exchange to the `tokenURI` in the service account's credentials file (Flow Vault included; see [flow-vault-api.md](flow-vault-api.md)), and set the JWT's `aud` to that same URL. Most Management and all Flow Vault calls also need `X-SKYFLOW-ACCOUNT-ID: $SKYFLOW_ACCOUNT_ID`.
 
 ## Error Handling
 

@@ -153,10 +153,10 @@ user prompt ──► Guardrails (optional) ──► De-identify string ──�
 1. **Guardrails first (optional):** `POST $VAULT_URL/v2/detect/guardrails` with `vaultId`, `text`, `checkToxicity`, `denyTopics` (≤100 topics, ≤60 chars each; text ≤500,000 chars). If `validation` is `FAILED`, don't send the prompt.
 2. **De-identify the prompt** with a stored configuration that uses `VAULT_TOKEN` for every entity you'll need to restore in the answer (typically names, emails, phone numbers, account numbers) and counters or `ENTITY_ONLY` for everything else. Counter tokens like `[SSN_1]` can't be restored.
 3. **Send `processedText` to the LLM.** In the system prompt, tell the model to keep bracketed tokens such as `[NAME_DiUMseb]` exactly as written and never invent new ones.
-4. **Re-identify the model's response** with `vaultId`, using `redactionLevel` to keep fields hidden that the reader shouldn't see. Text without tokens passes through unchanged.
+4. **Re-identify only the tokens you issued for this conversation.** Re-identify detokenizes every token-shaped string in the text it's given, so a user who pastes (or prompt-injects) someone else's token would get that value back with your service's permissions. Keep an allowlist of the `token` values from this conversation's de-identify responses (so `returnEntities` must not be `NONE`), strip or refuse any other `[LABEL_xxxx]` strings in the model's output, then call re-identify with `vaultId` and a `redactionLevel` that hides what the reader shouldn't see. Text without tokens passes through unchanged.
 5. Optionally run guardrails on the model's output, and never log raw prompts or re-identified responses.
 
-The same `[NAME_...]` token comes back for the same value when the destination column uses deterministic tokenization (the Detect template does), which keeps multi-turn conversations consistent.
+The same `[NAME_...]` token comes back for the same value when the destination column uses deterministic tokenization (the Detect template does), which keeps multi-turn conversations consistent. The flip side: anyone who sees de-identified text from two users can tell when they mention the same value, so treat de-identified prompts and logs as sensitive too.
 
 ## Triggers (vault file columns)
 

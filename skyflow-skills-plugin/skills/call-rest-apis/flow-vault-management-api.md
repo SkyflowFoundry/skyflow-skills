@@ -100,7 +100,7 @@ curl -X POST "$FLOW_MANAGEMENT_URL/v2/vaults" \
 }
 ```
 
-**Response** (invalid schema, status `400`, with or without `dryRun`):
+**Response** (invalid schema with `dryRun: true`, status `400`; without `dryRun`, expect the same `400` with `validationErrors` and don't rely on `schemaValid`):
 
 ```json
 {
@@ -267,7 +267,7 @@ curl -X DELETE "$FLOW_MANAGEMENT_URL/v2/vaults/$VAULT_ID" \
 **Endpoint**: `POST /v2/uploadSecrets`
 **Operation**: `upload-vault-secrets`
 
-Uploads the secret (HMAC key) for each hashing in the schema. Until a hashing's secret is uploaded, records don't include `hashedData` for it. `hashName` must exactly match a hashing `name`. An empty string is a valid secret. The vault must be `ACTIVE`.
+Uploads the secret (HMAC key) for each hashing in the schema. Until a hashing's secret is uploaded, records don't include `hashedData` for it. `hashName` must exactly match a hashing `name`. The vault must be `ACTIVE`. Use a random secret of at least 32 bytes (for example `openssl rand -base64 32`) generated and stored in a secrets manager. The API accepts an empty string, but an unkeyed HMAC of low-entropy values such as SSNs can be brute-forced, so never use one.
 
 Keep the secret in an environment variable or secrets manager, never inline in a committed script:
 
@@ -706,7 +706,7 @@ curl -X POST "$FLOW_MANAGEMENT_URL/v1/serviceAccounts" \
 {
   "clientID": "sa1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6",
   "clientName": "onboarding-backend",
-  "tokenURI": "https://manage.skyflowapis.com/v1/auth/sa/oauth/token",
+  "tokenURI": "https://<token-host>/v1/auth/sa/oauth/token",
   "keyID": "k1a2b3c4d5e6f7a8",
   "privateKey": "-----BEGIN PRIVATE KEY-----\nMIIEv...\n-----END PRIVATE KEY-----",
   "keyValidAfterTime": "2026-12-14T00:00:00Z",
@@ -740,10 +740,11 @@ Other operations: `GET /v1/serviceAccounts` (`list-service-accounts`), `GET /v1/
 **Endpoint**: `POST /v1/auth/sa/oauth/token`
 **Operation**: `get-bearer-token`
 
-Exchanges a JWT signed with the service account's private key for a short-lived bearer token. Send it to the `tokenURI` from the credentials file; it's shown here on `$FLOW_MANAGEMENT_URL`. The JWT's `aud` must equal the URL you post to. This call needs no bearer token.
+Exchanges a JWT signed with the service account's private key for a short-lived bearer token. Always send it to the `tokenURI` from the credentials file (don't reconstruct the host), and set the JWT's `aud` to that same URL. This call needs no bearer token.
 
 ```bash
-curl -X POST "$FLOW_MANAGEMENT_URL/v1/auth/sa/oauth/token" \
+TOKEN_URI=$(jq -r .tokenURI sa-credentials.json)
+curl -X POST "$TOKEN_URI" \
   -H "Content-Type: application/json" \
   -d '{
     "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",

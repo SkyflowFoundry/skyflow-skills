@@ -12,7 +12,7 @@ This skill walks through choosing the right tool, setting up datastore access, c
 ## Prerequisites
 
 - A Skyflow vault with tables and columns for the data (for `IMPORT`, `TOKENIZE`, `UPDATE`); columns used as `primaryKey` must be marked unique.
-- A service account with **Pipeline Manager** and **Vault Owner** (to create pipelines) or **Pipeline Invoker** (to run them), and a bearer token. See the [get-started](../get-started/SKILL.md) skill for authentication.
+- A service account with **Pipeline Manager** (to create pipelines) or **Pipeline Invoker** (to run them), and a bearer token. The docs also list **Vault Owner** for creating pipelines; because Vault Owner can read everything in plain text, use a dedicated service account for pipeline administration and keep it out of application code. See the [get-started](../get-started/SKILL.md) skill for authentication.
 - Access to the S3 bucket or SFTP server holding the files.
 - Environment variables (never paste tokens into chat):
 
@@ -20,7 +20,7 @@ This skill walks through choosing the right tool, setting up datastore access, c
 export MANAGEMENT_URL="https://manage.skyflowapis.com"   # sandbox: https://manage.skyflowapis-preview.com
 export SKYFLOW_ACCOUNT_ID="<account ID from Studio>"
 export VAULT_ID="<vault ID from Studio>"
-export SKYFLOW_BEARER_TOKEN="<generated from your service account>"
+# SKYFLOW_BEARER_TOKEN comes from your secret store or the host's secret settings; don't type it into shell history or chat
 ```
 
 ## Step 1: Pick the right tool

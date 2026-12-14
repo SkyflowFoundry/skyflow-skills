@@ -162,7 +162,7 @@ Set at most one subtype per group, with `format: "FPT"`.
 {
   "tokenGroup": [
     { "name": "card_luhn", "type": "DETERMINISTIC", "format": "FPT", "rightToForget": true, "subType": { "luhnPreserved": { "binLength": 6 } } },
-    { "name": "checkout_cvv", "type": "DETERMINISTIC", "transientTime": 900, "subType": { "cvv": { "generateCvvToken": true } } },
+    { "name": "checkout_cvv", "type": "DETERMINISTIC", "format": "FPT", "transientTime": 900, "subType": { "cvv": { "generateCvvToken": true } } },
     { "name": "session_nondet", "type": "NONDETERMINISTIC", "transientTime": 3600 }
   ]
 }

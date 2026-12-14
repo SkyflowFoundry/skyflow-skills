@@ -6,7 +6,7 @@ The Detect API finds sensitive data (PII, PHI, PCI) in text, documents, images, 
 
 | | |
 |---|---|
-| **Base URL** | `$VAULT_URL`: your vault URL, for example `https://abc123.vault.skyflowapis.com` (production) or `https://abc123.vault.skyflowapis-preview.com` (sandbox). Copy it from Studio (vault menu > **Edit vault details**). |
+| **Base URL** | `$VAULT_URL`: your vault URL, for example `https://abc123.vault.skyflowapis.com` (production) or `https://abc123.vault.skyflowapis-preview.com` (sandbox). Copy it from Studio (vault menu > **View vault details**). **Flow Vault customers:** confirm which host serves Detect for your vault (Studio vault details, or your Skyflow contact) before calling; pass the Flow Vault's ID as `vaultId`. |
 | **Auth** | `Authorization: Bearer $SKYFLOW_BEARER_TOKEN` |
 | **Roles** | The caller needs **Detect Invoker** (de-identify, and write de-identified values to the vault), **Detect Manager** (Invoker plus create/update/delete Detect configurations), or **Vault Owner** on the vault. |
 | **Re-identifying vault tokens** | Also needs a policy that grants the **Detokenization** action on the destination table and columns, unless the caller is Vault Owner. Detect Invoker or Detect Manager alone isn't enough. |
@@ -140,20 +140,27 @@ Only the entity types listed in `detect.entities` are detected. To detect everyt
 
 Starts an asynchronous de-identification run for one file and returns a `runId`. Poll [Get run](#get-run---get-the-status-and-output-of-a-file-run) for the output. One endpoint handles every format; format-specific behavior comes from the configuration's `media` object.
 
-Base64 input:
+Base64 input. Build the body on stdin: base64 content passed as a shell argument (`-d '…'` or `jq --arg`) fails with "Argument list too long" for files over roughly 100 KB.
 
 ```bash
-FILE_BASE64=$(base64 < claim-form.pdf | tr -d '\n')
+base64 < claim-form.pdf | tr -d '\n' \
+  | jq -Rs --arg cfg "$CONFIGURATION_ID" \
+      '{dataSource: "BASE64", value: ., dataFormat: "pdf", configurationId: $cfg}' \
+  | curl -X POST "$VAULT_URL/v2/detect/deidentify/file" \
+      -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
+      -H "Content-Type: application/json" \
+      --data-binary @-
+```
 
-curl -X POST "$VAULT_URL/v2/detect/deidentify/file" \
-  -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "dataSource": "BASE64",
-    "value": "'"$FILE_BASE64"'",
-    "dataFormat": "pdf",
-    "configurationId": "'"$CONFIGURATION_ID"'"
-  }'
+The body that pipeline sends:
+
+```json
+{
+  "dataSource": "BASE64",
+  "value": "JVBERi0xLjcKJcfsj6IK",
+  "dataFormat": "pdf",
+  "configurationId": "j0c25c40cb214b04961c619f60b24c8d"
+}
 ```
 
 For large files, pass a presigned URL instead (avoids shell argument limits and large request bodies):
@@ -182,7 +189,7 @@ curl -X POST "$VAULT_URL/v2/detect/deidentify/file" \
 
 - `dataSource`*: How the file is supplied.
   - `BASE64`: `value` is the base64-encoded file content (standard encoding, no line breaks).
-  - `PRESIGNED_URL`: `value` is an `https` presigned URL on Amazon S3 (`*.amazonaws.com`), Google Cloud Storage (`storage.googleapis.com`), or Azure Blob Storage (`*.blob.core.windows.net`). Other hosts return `400`.
+  - `PRESIGNED_URL`: `value` is an `https` presigned URL on Amazon S3 (`*.amazonaws.com`), Google Cloud Storage (`storage.googleapis.com`), or Azure Blob Storage (`*.blob.core.windows.net`). Other hosts return `400`. The URL **path must end in the file extension** (for example `…/claim-form.pdf?X-Amz-…`): the format is taken from it, a missing extension returns `400`, and `dataFormat` can't override it.
   - `SKYFLOW_ID`: `value` is the `skyflow_id` of a vault record whose file column holds the file. The configuration must have a `fileMapping` whose `source` names that file column (`table.column`); output is written to the `fileMapping` destination column. Not supported for Flow Vault vaults.
 - `value`*: File content, URL, or Skyflow ID, according to `dataSource`.
 - `dataFormat`: One of `mp3`, `wav`, `pdf`, `txt`, `csv`, `json`, `jpg`, `jpeg`, `tif`, `tiff`, `png`, `bmp`, `xls`, `xlsx`, `doc`, `docx`, `ppt`, `pptx`, `xml`, `dcm`, `jsonl`, `zip`, `gif`, `eml`. The server detects the actual format (from content for `BASE64`, from the file extension for URLs and Skyflow IDs), so this field is informational. Sending the correct value is harmless.
@@ -350,20 +357,14 @@ curl -X POST "$VAULT_URL/v2/detect/reidentify/string" \
 Re-identifies vault tokens inside a file and returns the restored file synchronously.
 
 ```bash
-FILE_BASE64=$(base64 < deidentified-notes.txt | tr -d '\n')
-
-curl -X POST "$VAULT_URL/v2/detect/reidentify/file" \
-  -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "dataSource": "BASE64",
-    "value": "'"$FILE_BASE64"'",
-    "dataFormat": "txt",
-    "vaultId": "'"$VAULT_ID"'",
-    "redactionLevel": [
-      { "entityName": "SSN", "redactionType": "REDACTED" }
-    ]
-  }'
+base64 < deidentified-notes.txt | tr -d '\n' \
+  | jq -Rs --arg vault "$VAULT_ID" \
+      '{dataSource: "BASE64", value: ., dataFormat: "txt", vaultId: $vault,
+        redactionLevel: [{entityName: "SSN", redactionType: "REDACTED"}]}' \
+  | curl -X POST "$VAULT_URL/v2/detect/reidentify/file" \
+      -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
+      -H "Content-Type: application/json" \
+      --data-binary @-
 ```
 
 **Response**:

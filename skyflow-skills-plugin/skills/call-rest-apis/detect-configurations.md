@@ -68,7 +68,7 @@ Save the returned `configurationId` (for example `export CONFIGURATION_ID=j0c25c
 
 **Validation at create time**: Skyflow validates the configuration against the vault and returns a descriptive `400` if anything is wrong, for example a `destination` table or column that doesn't exist, a column without tokenization, a destination table with required columns, a Flow Vault name with the wrong case, a token group that doesn't exist, an invalid regex, or invalid `media` options. Fix the setting and create again.
 
-**Unknown fields are silently dropped** by the Management API (a misspelled field such as `fileMappings` doesn't error). After creating, read the configuration back with [Get](#get-configuration---get-a-detect-configuration) to confirm every setting was saved.
+**Unknown fields are silently dropped** by the Management API (a misspelled field such as `fileMappings` doesn't error). The bundled `management.openapi.json` lists a `fileMappings` property on the configuration schema; it's ignored by the service, so always use `fileMapping`. After creating, read the configuration back with [Get](#get-configuration---get-a-detect-configuration) to confirm every setting was saved.
 
 ---
 
@@ -240,7 +240,7 @@ curl -X DELETE "$MANAGEMENT_URL/v2/detect/configurations/$CONFIGURATION_ID" \
 | `entities[]` | array | `[{"entityType": "ALL", "deidentificationType": "ENTITY_UNIQUE_COUNTER"}]` | Which entity types to detect and how to replace each. Only listed types are detected; an `ALL` entry applies to every type not listed explicitly. |
 | `objectEntities[]` | array | none (all off) | Visual objects to redact in images, PDFs, and Office documents. |
 | `restrict[]` | string array | `[]` | Regexes; a detected entity whose **full value** matches is replaced with `[RESTRICTED]`. Not applied to vault tokens. |
-| `skip[]` | string array | `[]` | Regexes; a detected entity whose full value or any substring matches is left in plain text. `skip` wins over `restrict`. |
+| `skip[]` | string array | `[]` | Regexes; a detected entity whose **full value** matches is left in plain text (see the note below). `skip` wins over `restrict`. Test patterns on your own data. |
 | `customTypes[]` | array | `[]` | Your own labels defined by regexes. |
 | `returnEntities` | enum | `EXCLUDE_SENSITIVE_DATA` | `EXCLUDE_SENSITIVE_DATA`: entity metadata without the original `value`. `ALL`: metadata and `value`. `NONE`: no entities in responses or entity output files. |
 
