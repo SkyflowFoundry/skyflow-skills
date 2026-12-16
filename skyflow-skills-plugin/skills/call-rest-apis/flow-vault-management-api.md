@@ -706,7 +706,7 @@ curl -X POST "$FLOW_MANAGEMENT_URL/v1/serviceAccounts" \
 {
   "clientID": "sa1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6",
   "clientName": "onboarding-backend",
-  "tokenURI": "https://<token-host>/v1/auth/sa/oauth/token",
+  "tokenURI": "https://<identifier>.skyflowapis.com/v1/auth/sa/oauth/token",
   "keyID": "k1a2b3c4d5e6f7a8",
   "privateKey": "-----BEGIN PRIVATE KEY-----\nMIIEv...\n-----END PRIVATE KEY-----",
   "keyValidAfterTime": "2026-12-14T00:00:00Z",

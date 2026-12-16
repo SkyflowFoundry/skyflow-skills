@@ -89,7 +89,7 @@ Use a Detect pipeline instead of per-file API calls when:
 - you have a bucket or SFTP folder of many files (batch jobs, backfills), or
 - you need repeatable bulk runs with run reports (pipelines run on demand; start them from your own scheduler).
 
-Detect pipelines are Skyflow-configured: you create the V2 Detect configuration (without `fileMapping`) and grant access to your datastore (for example an S3 bucket), Skyflow sets up the pipeline, and you run and monitor it through the public pipeline run APIs. See the [run-pipelines](../run-pipelines/SKILL.md) skill and [Pipelines](https://docs.skyflow.com/docs/workflows/pipelines).
+Detect pipelines are in beta and Skyflow-configured: you create the V2 Detect configuration (without `fileMapping`) and grant access to your datastore (for example an S3 bucket), Skyflow sets up the pipeline, and you run and monitor it through the public pipeline run APIs. See the [run-pipelines](../run-pipelines/SKILL.md) skill and [Pipelines](https://docs.skyflow.com/docs/workflows/pipelines).
 
 ## Related documentation
 

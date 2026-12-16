@@ -44,7 +44,7 @@ For the end-to-end workflow (choosing a tool, datastore access, recipes), see th
 | `UPDATE` | Updates existing records by `skyflow_id` | Required (CSV only) | Not allowed | Required |
 | `TOKENIZE` | Inserts records into the vault and writes a copy of each file with values replaced by tokens | Required | Required | Required |
 | `DETOKENIZE` | Replaces tokens in each file with plaintext values from the vault | Required | Required | Required (`sourceField` only) |
-| `DEIDENTIFY` | Runs Detect over each whole file and writes redacted output. **Skyflow-configured** (see [Detect pipelines](#detect-pipelines-deidentify)) | Required | Required | Not allowed |
+| `DEIDENTIFY` | Runs Detect over each whole file and writes redacted output. **Beta, Skyflow-configured** (see [Detect pipelines](#detect-pipelines-deidentify)) | Required | Required | Not allowed |
 | `TRANSFER` | Copies files from source to destination without processing them | Required | Required | Not allowed |
 | `EXPORT` | Exports vault table columns to a PGP-encrypted CSV. Enabled per account by Skyflow | Not allowed | Required, PGP-encrypted | Required (vault columns only) |
 
@@ -844,7 +844,7 @@ curl -X POST "$MANAGEMENT_URL/v1/webhooks" \
 
 ## Detect pipelines (`DEIDENTIFY`)
 
-Bulk de-identification of documents, audio, and images with Detect. **Skyflow configures these pipelines for you**; the create request needs settings that aren't part of the public API. Your part:
+Bulk de-identification of documents, audio, and images with Detect. Detect pipelines are in **beta** (Pipelines itself isn't). **Skyflow configures these pipelines for you**; the create request needs settings that aren't part of the public API. Your part:
 
 1. Create a Detect v2 configuration in the same vault (`POST /v2/detect/configurations`, operation `create-detect-config-v2`) with at least one entity and **no `fileMapping`**. See [detect-configurations.md](detect-configurations.md).
 2. Give Skyflow access to your source and destination (S3 role; see [datastore-setup.md](../run-pipelines/datastore-setup.md)).

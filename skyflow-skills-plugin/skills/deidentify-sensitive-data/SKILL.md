@@ -30,7 +30,7 @@ export MANAGEMENT_URL="https://manage.skyflowapis.com"         # sandbox: https:
 | Real-time text: chat messages, LLM prompts, agent inputs, form fields, logs | **De-identify string** (sync) + optional **Guardrails** | [detect-api.md: De-identify string](../call-rest-apis/detect-api.md#post-deidentify-string---de-identify-text) |
 | A few files at a time (documents, PDFs, images, recordings) within the per-file limits | **De-identify file** (async) + **poll Get run** | [detect-api.md: De-identify file](../call-rest-apis/detect-api.md#post-deidentify-file---de-identify-a-file-async) |
 | Files uploaded to a Skyflow vault file column, de-identified automatically | **Triggers** (beta): `vaultColumn.updated` → `deidentifyFile.invoke`, with a configuration that has `fileMapping` | [Triggers](#triggers-vault-file-columns) below |
-| Buckets or folders of files, backfills, or files larger than per-request limits | **Detect pipeline** (Skyflow-configured) | [run-pipelines](../run-pipelines/SKILL.md) skill |
+| Buckets or folders of files, backfills, or files larger than per-request limits | **Detect pipeline** (beta, Skyflow-configured) | [run-pipelines](../run-pipelines/SKILL.md) skill |
 
 Per-file limits and per-format behavior: [file-and-media-options.md](file-and-media-options.md).
 

@@ -606,7 +606,7 @@ Use exact Detect enum values. Full list and PII/PCI/PHI groups: [entity-types.md
 |------------------|-----------|-------|
 | Individual files within Detect's per-file limits, processed on demand | Detect API: `POST /v2/detect/deidentify/file`, then poll the run | **deidentify-sensitive-data** |
 | Files uploaded to a vault file column, de-identified as they arrive | Triggers (beta): `vaultColumn.updated` → `deidentifyFile.invoke` with a configuration that has `fileMapping` | **deidentify-sensitive-data** |
-| Buckets of files, backfills, or files above per-file limits | Detect pipeline (`DEIDENTIFY` action), configured by Skyflow and run through the Pipelines API | **run-pipelines** |
+| Buckets of files, backfills, or files above per-file limits | Detect pipeline (`DEIDENTIFY` action, beta), configured by Skyflow and run through the Pipelines API | **run-pipelines** |
 | Structured records (CSV, Parquet, JSON) where sensitive columns should become vault tokens | Pipelines `TOKENIZE` (values stored in the vault, tokens in the output file) | **run-pipelines** |
 
 ### Integration Pattern

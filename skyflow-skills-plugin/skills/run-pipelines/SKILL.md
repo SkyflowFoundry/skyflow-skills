@@ -31,7 +31,7 @@ export VAULT_ID="<vault ID from Studio>"
 | Files, or more records than you want to loop through the Data API (bulk migration, nightly partner files, ACH/Metro 2/fixed-width) | **Pipelines** | No compute to run, handles millions of records, reports every row |
 | A handful of documents, audio files, or images within Detect's per-file size limits | Detect API `POST /v2/detect/deidentify/file` and poll the run | Immediate, per-file control. See [deidentify-sensitive-data](../deidentify-sensitive-data/SKILL.md) |
 | Files uploaded to a vault file column must be redacted automatically | **Triggers** (beta): `vaultColumn.updated` → `deidentifyFile.invoke` with a Detect configuration that has a `fileMapping` | Event-driven, no polling. See [Triggers](https://docs.skyflow.com/docs/workflows/triggers) |
-| A bucket of documents, or files larger than Detect's per-file limits | **Detect pipeline** (`DEIDENTIFY`), set up by Skyflow | Bulk, retries, a per-file report. See [Recipe D](#recipe-d-bulk-de-identify-a-bucket-of-documents) |
+| A bucket of documents, or files larger than Detect's per-file limits | **Detect pipeline** (`DEIDENTIFY`, beta), set up by Skyflow | Bulk, retries, a per-file report. See [Recipe D](#recipe-d-bulk-de-identify-a-bucket-of-documents) |
 
 Pipelines on Flow Vault are enabled per account by Skyflow; contact Skyflow if you need them.
 
@@ -44,7 +44,7 @@ Pipelines on Flow Vault are enabled per account by Skyflow; contact Skyflow if y
 | Load into the vault **and** write a copy of the file with tokens in place of values | `TOKENIZE` | CSV, TSV, PSV, JSON, Parquet, ACH, fixed-width |
 | Swap tokens in a file for plaintext values (for a partner or processor) | `DETOKENIZE` | CSV, TSV, PSV, JSON, Parquet, Metro 2, ACH, fixed-width |
 | Move files between datastores untouched | `TRANSFER` | Any |
-| Redact whole files with Detect | `DEIDENTIFY` (Skyflow-configured; enabled per account) | Documents, audio, images |
+| Redact whole files with Detect | `DEIDENTIFY` (beta; Skyflow-configured; enabled per account) | Documents, audio, images |
 | Export vault columns as a PGP-encrypted CSV | `EXPORT` (enabled per account by Skyflow) | CSV |
 
 Source and destination `dataFormat` must match; pipelines don't convert formats. Per-action rules, mapping syntax for every format, outputs, and three complete request bodies: [actions-and-formats.md](actions-and-formats.md).
@@ -158,7 +158,7 @@ Use `TOKENIZE` when downstream systems should receive the same file with tokens 
 
 ### Recipe D: Bulk de-identify a bucket of documents
 
-Detect pipelines run every file in a bucket (PDFs, Office files, images, audio, text) through Detect v2 using a stored configuration. Skyflow creates the pipeline; you own the configuration, the bucket access, and the runs.
+Detect pipelines (beta) run every file in a bucket (PDFs, Office files, images, audio, text) through Detect v2 using a stored configuration. Skyflow creates the pipeline; you own the configuration, the bucket access, and the runs.
 
 1. **Create a Detect v2 configuration** in the same vault, with at least one entity and **no `fileMapping`**. See [deidentify-sensitive-data](../deidentify-sensitive-data/SKILL.md) for choosing entities and [detect-configurations.md](../call-rest-apis/detect-configurations.md) for every field. Minimal example (role Detect Manager):
 
