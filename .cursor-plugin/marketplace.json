@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Skyflow skills for Cursor and Grok Bot — skills only, no MCP servers.",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "plugins": [
     {
       "name": "skyflow-skills",
       "source": "./skyflow-skills-plugin",
-      "description": "Skyflow skills for AI agents: sensitive data inventory, getting started, vault creation, REST API guidance, SDK migration, implementation planning, and SDK quickstarts.",
+      "description": "Skyflow skills for AI agents: sensitive data inventory, getting started, vault and Flow Vault creation, Detect de-identification, bulk data pipelines, REST API guidance, SDK migration, implementation planning, and SDK quickstarts.",
       "logo": "assets/logo.svg"
     }
   ]

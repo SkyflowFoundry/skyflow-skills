@@ -7,7 +7,7 @@
       "name": "Proprietary",
       "url": "https://docs.skyflow.com"
     },
-    "version": "2026.04"
+    "version": "2026.11"
   },
   "servers": [
     {
@@ -158,6 +158,14 @@
             }
           },
           {
+            "name": "filterOps.context.clientTraceID",
+            "in": "query",
+            "description": "Correlation ID supplied by the caller, so you can find audit events by the request ID your own systems already use. Opaque to Skyflow: recorded as sent and never interpreted. Distinct from `traceID`, which is Skyflow's own internal trace. Capped at 128 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "filterOps.parentAccountID",
             "in": "query",
             "description": "Resources with the specified parent account ID.",
@@ -193,6 +201,14 @@
             "name": "filterOps.resourceIDs",
             "in": "query",
             "description": "Resources with a specified ID. If a resource matches at least one ID, the associated event is returned. Format is a comma-separated list of \"\\<resourceType\\>/\\<resourceID\\>\". For example, \"VAULT/12345, USER/67890\".",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filterOps.request.clientInfo.userEmail",
+            "in": "query",
+            "description": "Email of the end user on whose behalf the caller made the request, from the `ctx.email` claim of the bearer token.",
             "schema": {
               "type": "string"
             }
@@ -240,12 +256,15 @@
           "filterOps.context.authMode",
           "filterOps.context.bearerTokenContextID",
           "filterOps.context.changeID",
+          "filterOps.context.clientTraceID",
           "filterOps.context.ipAddress",
           "filterOps.context.jwtID",
           "filterOps.context.origin",
           "filterOps.context.requestID",
           "filterOps.context.sessionID",
           "filterOps.parentAccountID",
+          "filterOps.request.clientInfo.labels",
+          "filterOps.request.clientInfo.userEmail",
           "filterOps.resourceIDs",
           "filterOps.workspaceID",
           "filterOps.vaultID"
@@ -303,6 +322,9 @@
               }
             }
           },
+          "207": {
+            "$ref": "#/components/responses/207"
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -311,6 +333,9 @@
           },
           "404": {
             "$ref": "#/components/responses/404"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -370,6 +395,9 @@
               }
             }
           },
+          "207": {
+            "$ref": "#/components/responses/207"
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -378,6 +406,9 @@
           },
           "404": {
             "$ref": "#/components/responses/404"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -443,6 +474,9 @@
           },
           "401": {
             "$ref": "#/components/responses/401"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -511,6 +545,9 @@
           },
           "404": {
             "$ref": "#/components/responses/404"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -676,6 +713,9 @@
           "404": {
             "$ref": "#/components/responses/404"
           },
+          "422": {
+            "$ref": "#/components/responses/422"
+          },
           "500": {
             "$ref": "#/components/responses/500"
           }
@@ -758,6 +798,9 @@
           },
           "401": {
             "$ref": "#/components/responses/401"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -952,6 +995,9 @@
           "404": {
             "$ref": "#/components/responses/404"
           },
+          "422": {
+            "$ref": "#/components/responses/422"
+          },
           "500": {
             "$ref": "#/components/responses/500"
           }
@@ -1039,6 +1085,9 @@
           },
           "404": {
             "$ref": "#/components/responses/404"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -1204,6 +1253,9 @@
           },
           "401": {
             "$ref": "#/components/responses/401"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -1433,6 +1485,9 @@
           "404": {
             "$ref": "#/components/responses/404"
           },
+          "422": {
+            "$ref": "#/components/responses/422"
+          },
           "500": {
             "$ref": "#/components/responses/500"
           }
@@ -1469,7 +1524,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GetFilesUploadStatusRequest"
+                "$ref": "#/components/schemas/GetFileUploadStatusRequest"
               }
             }
           },
@@ -1481,7 +1536,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetFilesUploadStatusResponse"
+                  "$ref": "#/components/schemas/GetFileUploadStatusResponse"
                 }
               }
             },
@@ -1491,6 +1546,9 @@
               }
             }
           },
+          "207": {
+            "$ref": "#/components/responses/207"
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -1499,6 +1557,149 @@
           },
           "404": {
             "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ]
+      }
+    },
+    "/v2/vaults/{vaultID}/files/uploadURL": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Get File Upload URL",
+        "description": "Returns the file upload URLs for provided file columns.",
+        "operationId": "get_file_upload_urls",
+        "parameters": [
+          {
+            "name": "vaultID",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateFileUploadUrlsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateFileUploadUrlsResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "207": {
+            "$ref": "#/components/responses/207"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ]
+      }
+    },
+    "/v2/vaults/{vaultID}/records/get_by_tokens": {
+      "post": {
+        "tags": [
+          "Records"
+        ],
+        "summary": "Get Record By Token",
+        "description": "Returns the record that corresponds to the specified token.",
+        "operationId": "get_record_by_token",
+        "parameters": [
+          {
+            "name": "vaultID",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetRecordsByTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRecordsByTokenResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "207": {
+            "$ref": "#/components/responses/207"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -1621,6 +1822,10 @@
           "subject": {
             "type": "string",
             "description": "This represents the user on whose behalf the request is made. It may differ from the actor (act) when delegation is involved."
+          },
+          "clientTraceID": {
+            "type": "string",
+            "description": "Correlation ID supplied by the caller, so you can find audit events by the request ID your own systems already use. Opaque to Skyflow: recorded as sent and never interpreted. Distinct from `traceID`."
           }
         },
         "description": "Context for an audit event.",
@@ -1634,6 +1839,14 @@
           "content": {
             "type": "string",
             "description": "The entire body of the request or response."
+          },
+          "identifiedFields": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Data_IdentifiedFields"
+              }
+            ],
+            "description": "Vault columns whose values the operation resolved. Present on HTTP Forward Proxy `TUNNEL_REQUEST` events."
           }
         },
         "description": "Data (if any).",
@@ -2057,6 +2270,27 @@
           "external"
         ]
       },
+      "Data_IdentifiedFields": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "type": "integer",
+            "description": "How many values the operation resolved. Counts values, not columns: two card numbers in one body is a count of 2 against a single `fields` entry.",
+            "format": "int32"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Distinct vault columns the resolved values came from (e.g. `creditCard`, `cvv`). Vault schema column names, not the field names used in the caller's payload."
+          }
+        },
+        "description": "Vault columns whose values the operation resolved.",
+        "x-visibility": [
+          "external"
+        ]
+      },
       "DeleteFileResponse": {
         "example": {
           "deleted": true,
@@ -2250,6 +2484,24 @@
           "external"
         ]
       },
+      "FileColumnRecord": {
+        "required": [
+          "columnName",
+          "fileName"
+        ],
+        "type": "object",
+        "properties": {
+          "columnName": {
+            "type": "string",
+            "description": "Name of the column where file is being uploaded to."
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Name of the file being uploaded."
+          }
+        },
+        "additionalProperties": false
+      },
       "FileMetadata": {
         "type": "object",
         "properties": {
@@ -2276,7 +2528,7 @@
         "required": [
           "tableName",
           "skyflowID",
-          "fileFields"
+          "fileColumns"
         ],
         "type": "object",
         "properties": {
@@ -2288,7 +2540,7 @@
             "type": "string",
             "description": "`skyflow_id` of the record."
           },
-          "fileFields": {
+          "fileColumns": {
             "type": "array",
             "items": {
               "type": "string"
@@ -2308,6 +2560,86 @@
           "tableName": {
             "type": "string",
             "description": "Name of the table."
+          },
+          "error": {
+            "type": "string",
+            "description": "Error if unable to fetch file upload status."
+          },
+          "http_code": {
+            "type": "integer",
+            "description": "HTTP code of the response.",
+            "format": "int32"
+          }
+        }
+      },
+      "GenerateFileUploadUrlsRecord": {
+        "required": [
+          "tableName",
+          "fileColumns"
+        ],
+        "type": "object",
+        "properties": {
+          "tableName": {
+            "type": "string",
+            "description": "Name of the table where file is being uploaded."
+          },
+          "skyflowID": {
+            "type": "string",
+            "description": "Skyflow ID of the record where file to be uploaded."
+          },
+          "fileColumns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileColumnRecord"
+            },
+            "description": "List of FileColumnRecord objects."
+          }
+        },
+        "additionalProperties": false
+      },
+      "GenerateFileUploadUrlsRequest": {
+        "required": [
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenerateFileUploadUrlsRecord"
+            },
+            "description": "List of records where the files to be uploaded."
+          }
+        },
+        "additionalProperties": false
+      },
+      "GenerateFileUploadUrlsResponse": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenerateFileUploadUrlsResponseRecord"
+            },
+            "description": "List of records corresponding to the list of given fileColumns."
+          }
+        }
+      },
+      "GenerateFileUploadUrlsResponseRecord": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "description": "Fields and signedURLs for the record."
+          },
+          "error": {
+            "type": "string",
+            "description": "Error if unable to fetch URLs."
+          },
+          "http_code": {
+            "type": "integer",
+            "description": "HTTP code of the response.",
+            "format": "int32"
           }
         }
       },
@@ -2373,7 +2705,7 @@
           }
         }
       },
-      "GetFilesUploadStatusRequest": {
+      "GetFileUploadStatusRequest": {
         "required": [
           "records"
         ],
@@ -2389,7 +2721,7 @@
         },
         "additionalProperties": false
       },
-      "GetFilesUploadStatusResponse": {
+      "GetFileUploadStatusResponse": {
         "example": {
           "records": [
             {
@@ -2475,6 +2807,99 @@
             "description": "Records returned by the query."
           }
         }
+      },
+      "GetRecordsByTokenRecord": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "description": "Record corresponding to the token."
+          },
+          "error": {
+            "type": "string",
+            "description": "Error if token isn't found."
+          },
+          "http_code": {
+            "type": "integer",
+            "description": "HTTP code of the response.",
+            "format": "int32"
+          },
+          "token": {
+            "type": "string",
+            "description": "Token of the returned record."
+          },
+          "table_name": {
+            "type": "string",
+            "description": "Name of the table that the record belongs to."
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "GetRecordsByTokenRequest": {
+        "required": [
+          "tokens"
+        ],
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of tokens of the records to be fetched"
+          },
+          "redaction": {
+            "enum": [
+              "redacted",
+              "masked",
+              "plain_text"
+            ],
+            "type": "string",
+            "default": "invalid",
+            "description": "Redaction level to enforce on the record (subject to Policies assigned to the caller of this API).",
+            "format": "enum"
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "GetRecordsByTokenResponse": {
+        "example": {
+          "records": [
+            {
+              "fields": {
+                "name": "John",
+                "ssn": "123-45-6789",
+                "balance": 5000
+              },
+              "token_id": "b8e920d4-0f70-11eb-91f2-0242ac10ee0c"
+            },
+            {
+              "fields": {
+                "name": "Jane",
+                "ssn": "987-65-4321",
+                "balance": 7500
+              },
+              "token_id": "d7f931e5-0f70-11eb-91f2-0242ac10ee0d"
+            }
+          ]
+        },
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetRecordsByTokenRecord"
+            },
+            "description": "List of records corresponding to the list of tokens."
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
       },
       "InsertRecordRequest": {
         "example": {
@@ -2916,9 +3341,36 @@
             "details": []
           }
         }
+      },
+      "422_response": {
+        "value": {
+          "error": {
+            "grpc_code": 3,
+            "http_code": 422,
+            "http_status": "Unprocessable Entity",
+            "message": "The request was well-formed but contains semantic errors that prevented it from being processed.",
+            "details": []
+          }
+        }
       }
     },
     "responses": {
+      "207": {
+        "description": "Returned when a bulk request partially succeeds. Check per-record status codes and error messages in the response body.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/x-request-id"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
       "400": {
         "description": "Returned when the request is invalid or cannot be served.",
         "headers": {
@@ -2974,6 +3426,26 @@
             "examples": {
               "Not found": {
                 "$ref": "#/components/examples/404_response"
+              }
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Returned when the request is well-formed but contains semantic errors that prevent it from being processed.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/x-request-id"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/error_response"
+            },
+            "examples": {
+              "Unprocessable entity": {
+                "$ref": "#/components/examples/422_response"
               }
             }
           }

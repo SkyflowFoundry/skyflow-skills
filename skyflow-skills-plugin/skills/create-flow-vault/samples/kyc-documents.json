@@ -1,0 +1,86 @@
+{
+  "name": "kyc_documents",
+  "description": "KYC applications with identity document files",
+  "workspaceID": "YOUR_WORKSPACE_ID",
+  "dryRun": true,
+  "schema": {
+    "vaultType": "STRUCTURED",
+    "tables": [
+      {
+        "name": "kyc_applications",
+        "unique": [
+          { "values": ["application_id"] }
+        ],
+        "deleteTTL": "730"
+      }
+    ],
+    "columns": [
+      {
+        "name": "application_id",
+        "tableName": "kyc_applications",
+        "dataType": "STRING",
+        "notNull": true
+      },
+      {
+        "name": "applicant_name",
+        "tableName": "kyc_applications",
+        "dataType": "STRING",
+        "tokenGroups": ["kyc_name_det_rtf"]
+      },
+      {
+        "name": "national_id",
+        "tableName": "kyc_applications",
+        "dataType": "STRING",
+        "tokenGroups": ["kyc_id_det_rtf"],
+        "redactions": ["last4_only"]
+      },
+      {
+        "name": "review_status",
+        "tableName": "kyc_applications",
+        "dataType": "STRING",
+        "inputValidation": ["^(SUBMITTED|IN_REVIEW|APPROVED|REJECTED)$"]
+      },
+      {
+        "name": "id_document",
+        "tableName": "kyc_applications",
+        "dataType": "FILE",
+        "description": "Passport or driver's license scan",
+        "fileUploadUrlExpiry": 30
+      },
+      {
+        "name": "proof_of_address",
+        "tableName": "kyc_applications",
+        "dataType": "FILE"
+      },
+      {
+        "name": "selfie",
+        "tableName": "kyc_applications",
+        "dataType": "FILE",
+        "fileDownloadUrlExpiry": 5
+      }
+    ],
+    "tokenGroup": [
+      {
+        "name": "kyc_name_det_rtf",
+        "type": "DETERMINISTIC",
+        "rightToForget": true
+      },
+      {
+        "name": "kyc_id_det_rtf",
+        "type": "DETERMINISTIC",
+        "rightToForget": true,
+        "constraints": {
+          "dataType": "STRING",
+          "redactions": ["last4_only"]
+        }
+      }
+    ],
+    "redactions": [
+      {
+        "name": "last4_only",
+        "findPattern": "^.*(.{4})$",
+        "replacePattern": "XXXX${1}"
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@
 > [!WARNING]
 > This is an experimental project in development. This project is not supported and offered under an MIT license.
 
-Skyflow's **skills** for AI agents — guided workflows for sensitive data inventory, getting started, vault creation, REST API guidance, SDK migration, implementation planning, and SDK quickstarts.
+Skyflow's **skills** for AI agents — guided workflows for sensitive data inventory, getting started, vault and Flow Vault creation, Detect de-identification, bulk data pipelines, REST API guidance, SDK migration, implementation planning, and SDK quickstarts.
 
 The skills follow the open [Agent Skills](https://agentskills.io/specification) format, and the plugin ships manifests for several agent hosts from one source of truth.
 
@@ -25,7 +25,7 @@ This repo contains **skills only**. It ships no MCP servers, opens no network co
 
 | Plugin | What it does | Environment variables | Docs |
 | ------ | ------------ | --------------------- | ---- |
-| `skyflow-skills` | Guided Skyflow workflows (sensitive data inventory, getting started, vault creation, REST API guidance, SDK migration, implementation planning, SDK quickstarts) | None | [README](skyflow-skills-plugin/README.md) |
+| `skyflow-skills` | Guided Skyflow workflows (sensitive data inventory, getting started, vault and Flow Vault creation, Detect de-identification, bulk data pipelines, REST API guidance, SDK migration, implementation planning, SDK quickstarts) | None | [README](skyflow-skills-plugin/README.md) |
 
 ## Supported hosts
 

@@ -449,103 +449,200 @@ User Browser                  Your Backend                    Skyflow           
 
 | Aspect | Details |
 |--------|---------|
-| **Primary Use** | Protect PII in LLM workflows |
-| **Data Types** | Any text containing PII |
+| **Primary Use** | Protect PII in LLM prompts, responses, and agent workflows |
+| **Data Types** | Any text containing PII, PHI, or PCI |
 | **Typical Timeline** | 3-4 weeks |
-| **Key Features** | Detect API, de-identification, re-identification |
+| **Key Features** | Detect v2 de-identification with a stored configuration, vault tokens for restorable values, re-identification, guardrails |
+
+For the full workflow (entity selection, configuration examples, files and audio), use the [deidentify-sensitive-data](../deidentify-sensitive-data/SKILL.md) skill. Endpoint reference: [detect-api.md](../call-rest-apis/detect-api.md).
 
 ### Integration Pattern
 
 ```
-User Input               Your Application             Skyflow Detect            LLM Provider
-    │                           │                           │                        │
-    │ "My SSN is 123-45-6789"   │                           │                        │
-    │──────────────────────────>│                           │                        │
-    │                           │                           │                        │
-    │                           │ 1. Detect & de-identify   │                        │
-    │                           │──────────────────────────>│                        │
-    │                           │                           │                        │
-    │                           │ 2. "My SSN is [SSN_1]"   │                        │
-    │                           │<──────────────────────────│                        │
-    │                           │                           │                        │
-    │                           │ 3. Send de-identified     │                        │
-    │                           │───────────────────────────────────────────────────>│
-    │                           │                           │                        │
-    │                           │ 4. LLM response with [SSN_1]                       │
-    │                           │<───────────────────────────────────────────────────│
-    │                           │                           │                        │
-    │                           │ 5. Re-identify response   │                        │
-    │                           │──────────────────────────>│                        │
-    │                           │                           │                        │
-    │                           │ 6. Original values restored                        │
-    │                           │<──────────────────────────│                        │
-    │                           │                           │                        │
-    │ Response with real SSN    │                           │                        │
-    │<──────────────────────────│                           │                        │
+User Input                 Your Application                  Skyflow Detect ($VAULT_URL)         LLM Provider
+    │                             │                                     │                              │
+    │ "I'm John Doe, SSN          │                                     │                              │
+    │  123-45-6789"               │                                     │                              │
+    │────────────────────────────>│                                     │                              │
+    │                             │ 0. (optional) POST /v2/detect/guardrails                           │
+    │                             │────────────────────────────────────>│                              │
+    │                             │    validation: PASSED               │                              │
+    │                             │<────────────────────────────────────│                              │
+    │                             │ 1. POST /v2/detect/deidentify/string│                              │
+    │                             │    { text, configurationId }        │                              │
+    │                             │────────────────────────────────────>│                              │
+    │                             │ 2. processedText:                   │                              │
+    │                             │   "I'm [NAME_DiUMseb], SSN [SSN]"   │                              │
+    │                             │<────────────────────────────────────│                              │
+    │                             │ 3. Send processedText               │                              │
+    │                             │───────────────────────────────────────────────────────────────────>│
+    │                             │ 4. "Hello [NAME_DiUMseb], ..."      │                              │
+    │                             │<───────────────────────────────────────────────────────────────────│
+    │                             │ 5. POST /v2/detect/reidentify/string│                              │
+    │                             │    { vaultId, text }                │                              │
+    │                             │────────────────────────────────────>│                              │
+    │                             │ 6. "Hello John Doe, ..."            │                              │
+    │                             │<────────────────────────────────────│                              │
+    │ Response (SSN never restored│                                     │                              │
+    │  or sent to the LLM)        │                                     │                              │
+    │<────────────────────────────│                                     │                              │
 ```
+
+Only `VAULT_TOKEN` output (for example `[NAME_DiUMseb]`) can be re-identified. Use it for every entity you need to restore in the answer, and one-way types (`ENTITY_ONLY`, `ENTITY_UNIQUE_COUNTER`, `MASK`) for everything else. Counter tokens like `[SSN_1]` can't be restored.
 
 ### Detect API Usage
 
-**De-identify text before sending to LLM:**
+**One-time setup: create a stored configuration** (Management API). `table1.*_entity` are the tokenized columns created by the Detect vault template; use your own `table.column` names otherwise.
 
-```javascript
-const response = await fetch('https://detect.skyflowapis.com/v1/detect/deidentify', {
-  method: 'POST',
-  headers: {
-    'Authorization': `Bearer ${token}`,
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    text: userInput,
-    // Entities to detect and replace
-    entities: ['PERSON_NAME', 'EMAIL', 'PHONE', 'SSN', 'CREDIT_CARD']
-  })
-});
-
-const { deidentifiedText, entities } = await response.json();
-// deidentifiedText: "Hello, my name is [PERSON_1] and my email is [EMAIL_1]"
-// entities: mapping of placeholders to tokens
+```bash
+curl -X POST "$MANAGEMENT_URL/v2/detect/configurations" \
+  -H "Authorization: Bearer $SKYFLOW_BEARER_TOKEN" \
+  -H "X-SKYFLOW-ACCOUNT-ID: $SKYFLOW_ACCOUNT_ID" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "llm-prompt-protection",
+    "vaultId": "'"$VAULT_ID"'",
+    "detect": {
+      "entities": [
+        { "entityType": "NAME", "deidentificationType": "VAULT_TOKEN", "destination": "table1.name_entity" },
+        { "entityType": "EMAIL_ADDRESS", "deidentificationType": "VAULT_TOKEN", "destination": "table1.email_address_entity" },
+        { "entityType": "PHONE_NUMBER", "deidentificationType": "VAULT_TOKEN", "destination": "table1.phone_number_entity" },
+        { "entityType": "LOCATION_ADDRESS", "deidentificationType": "VAULT_TOKEN", "destination": "table1.location_address_entity" },
+        { "entityType": "SSN", "deidentificationType": "ENTITY_ONLY" },
+        { "entityType": "CREDIT_CARD", "deidentificationType": "ENTITY_ONLY" },
+        { "entityType": "DOB", "deidentificationType": "ENTITY_ONLY" }
+      ],
+      "returnEntities": "NONE"
+    }
+  }'
+# → {"configurationId": "..."}; store it as DETECT_CONFIGURATION_ID
 ```
 
-**Re-identify response from LLM:**
+**Guard, de-identify, call the LLM, re-identify (Node.js 18+):**
 
 ```javascript
-const reidentifyResponse = await fetch('https://detect.skyflowapis.com/v1/detect/reidentify', {
-  method: 'POST',
-  headers: {
-    'Authorization': `Bearer ${token}`,
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    text: llmResponse,
-    entities: entities  // From de-identify response
-  })
-});
+const VAULT_URL = process.env.VAULT_URL; // e.g. https://abc123.vault.skyflowapis.com
+const VAULT_ID = process.env.VAULT_ID;
+const CONFIGURATION_ID = process.env.DETECT_CONFIGURATION_ID;
 
-const { reidentifiedText } = await reidentifyResponse.json();
-// Original values restored in response
+async function detect(path, body, token) {
+  const res = await fetch(`${VAULT_URL}${path}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Detect ${path} failed: ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+async function protectedCompletion(userInput, serviceToken, callLLM) {
+  // 0. Optional: block toxic or off-topic prompts
+  const guard = await detect('/v2/detect/guardrails', {
+    vaultId: VAULT_ID, text: userInput, checkToxicity: true, denyTopics: ['politics'],
+  }, serviceToken);
+  if (guard.validation === 'FAILED') return 'Sorry, I can\'t help with that request.';
+
+  // 1. De-identify the prompt with the stored configuration
+  const { processedText } = await detect('/v2/detect/deidentify/string', {
+    text: userInput, configurationId: CONFIGURATION_ID,
+  }, serviceToken);
+  // "I'm [NAME_DiUMseb], SSN [SSN]"
+
+  // 2. Send only de-identified text; ask the model to keep tokens verbatim
+  const llmResponse = await callLLM(processedText);
+
+  // 3. Restore vault tokens; detokenize permissions decide what the caller sees
+  const restored = await detect('/v2/detect/reidentify/string', {
+    vaultId: VAULT_ID, text: llmResponse,
+  }, serviceToken);
+  return restored.processedText;
+}
 ```
+
+To reveal less for some readers, add `redactionLevel` to the re-identify call, for example `[{ "entityName": "EMAIL_ADDRESS", "redactionType": "REDACTED" }]` (Skyflow vault; Flow Vault uses `tokenGroupName` + `redactionPattern`).
 
 ### Supported Entity Types
 
-| Entity | Examples | Use Case |
-|--------|----------|----------|
-| `PERSON_NAME` | John Smith | Customer names in prompts |
-| `EMAIL` | john@example.com | Contact information |
-| `PHONE` | (555) 123-4567 | Phone numbers |
-| `SSN` | 123-45-6789 | Social security numbers |
-| `CREDIT_CARD` | 4111-1111-1111-1111 | Card numbers |
-| `ADDRESS` | 123 Main St | Physical addresses |
-| `DATE_OF_BIRTH` | 01/15/1990 | Birthdates |
+Use exact Detect enum values. Full list and PII/PCI/PHI groups: [entity-types.md](../deidentify-sensitive-data/entity-types.md).
+
+| Entity | Examples | Use Case | Suggested type |
+|--------|----------|----------|----------------|
+| `NAME` | John Smith | Customer names in prompts | `VAULT_TOKEN` (restore in answers) |
+| `EMAIL_ADDRESS` | john@example.com | Contact information | `VAULT_TOKEN` |
+| `PHONE_NUMBER` | (555) 123-4567 | Phone numbers | `VAULT_TOKEN` |
+| `SSN` | 123-45-6789 | Social security numbers | `ENTITY_ONLY` (never restore) |
+| `CREDIT_CARD` | 4111 1111 1111 1111 | Card numbers | `ENTITY_ONLY` |
+| `LOCATION_ADDRESS` | 123 Main St, Springfield | Physical addresses | `VAULT_TOKEN` or `ENTITY_UNIQUE_COUNTER` |
+| `DOB` | 01/15/1990 | Birthdates | `ENTITY_ONLY`, or shift dates |
 
 ### LLM Protection Checklist
 
-- [ ] Detect API integrated before LLM calls
-- [ ] Entity types configured for your data
-- [ ] Re-identification implemented for responses
-- [ ] Tokens stored for audit/compliance
-- [ ] Fallback handling for detection failures
-- [ ] Logging excludes PII
+- [ ] Detect v2 enabled for the account (a `404 V2 APIs are not Implemented` means it isn't)
+- [ ] Stored Detect configuration created; `VAULT_TOKEN` only for entities that must be restored
+- [ ] Destination columns tokenized, in a table with no required columns (Detect vault template works)
+- [ ] De-identify called on every prompt before any LLM call, with failures blocking the request (fail closed)
+- [ ] Guardrails checked on prompts (and optionally on model output)
+- [ ] System prompt tells the model to keep bracketed tokens unchanged
+- [ ] Re-identification uses scoped credentials and a detokenize policy; `redactionLevel` for partial reveal
+- [ ] Only tokens issued for the current conversation are re-identified (allowlist from the de-identify response; strip other token-shaped strings from model output)
+- [ ] Logging excludes raw prompts and re-identified responses
+
+---
+
+## Bulk Data De-identification
+
+### Overview
+
+| Aspect | Details |
+|--------|---------|
+| **Primary Use** | Remove sensitive data from large collections of files: document archives, call recordings, support transcripts, AI training datasets, data shared with partners |
+| **Data Types** | PDFs, Office files, images, audio, text, CSV, JSON, JSONL |
+| **Typical Timeline** | 3-5 weeks |
+| **Key Features** | Stored Detect configurations, Pipelines, Triggers, Skyflow vault for restorable values |
+
+### Choosing the Mechanism
+
+| Volume and shape | Mechanism | Skill |
+|------------------|-----------|-------|
+| Individual files within Detect's per-file limits, processed on demand | Detect API: `POST /v2/detect/deidentify/file`, then poll the run | **deidentify-sensitive-data** |
+| Files uploaded to a vault file column, de-identified as they arrive | Triggers (beta): `vaultColumn.updated` → `deidentifyFile.invoke` with a configuration that has `fileMapping` | **deidentify-sensitive-data** |
+| Buckets of files, backfills, or files above per-file limits | Detect pipeline (`DEIDENTIFY` action, beta), configured by Skyflow and run through the Pipelines API | **run-pipelines** |
+| Structured records (CSV, Parquet, JSON) where sensitive columns should become vault tokens | Pipelines `TOKENIZE` (values stored in the vault, tokens in the output file) | **run-pipelines** |
+
+### Integration Pattern
+
+```
+Source bucket (S3)              Skyflow                                   Destination bucket (S3)
+    │                              │                                              │
+    │ raw/docs/*.pdf, *.mp3        │                                              │
+    │─────────────────────────────>│ Pipeline run (DEIDENTIFY)                     │
+    │                              │   each file → Detect v2 with a stored         │
+    │                              │   configurationId (entities, media options)   │
+    │                              │                                              │
+    │                              │ <name>_redacted.<ext>, _entities.json,        │
+    │                              │ transcripts ────────────────────────────────>│
+    │                              │                                              │
+    │                              │ Run report (deidentifyReportFileURL)          │
+    │                              │ → your team reviews failures, re-runs         │
+```
+
+### Implementation Steps
+
+1. **Classify the data** with the **inventory-sensitive-data** skill: which file types, which entity groups (PII, PCI, PHI), which values must be restorable.
+2. **Design the configuration**: entity list, de-identification type per entity (`VAULT_TOKEN` only where values must come back; counters, `ENTITY_ONLY`, or `MASK` elsewhere), and complete `media` options for audio, PDFs, and images. Create it with `POST /v2/detect/configurations` and validate it on a sample of real file types.
+3. **Pilot on a sample** with the Detect API before scaling: check redaction quality, entity coverage, and output formats.
+4. **Scale up**: for buckets and backfills, set up S3 access and ask Skyflow to configure a `DEIDENTIFY` pipeline with your configuration; run it with the Pipelines API and monitor runs and reports. For ongoing uploads into a vault file column, add a trigger.
+5. **Operationalize**: download run reports within 7 days, re-run failed files, and restrict who can read the source bucket once outputs are verified.
+
+### Bulk De-identification Checklist
+
+- [ ] Entity groups chosen per data set (PII, PCI, PHI) and validated on samples
+- [ ] Only values that must be restored use `VAULT_TOKEN`, with tokenized destination columns
+- [ ] `media` sub-objects fully specified (audio: bleeped audio **or** transcript)
+- [ ] Pilot run reviewed for redaction quality before the full backfill
+- [ ] S3 IAM role and trust policy in place; source and destination prefixes agreed with Skyflow
+- [ ] Run reports downloaded and failures re-run; reports retained in your systems
+- [ ] Access to raw source data restricted after de-identified outputs are verified
 
 ---
 
@@ -684,6 +781,7 @@ async function handleDeletionRequest(userId) {
 | Medical data | Healthcare (HIPAA/PHI) |
 | User verification | Identity & KYC |
 | LLM/AI protection | AI/LLM Data Protection |
+| De-identifying archives, recordings, or datasets | Bulk Data De-identification |
 | Customer data | General PII Protection |
 
 ### Combining Patterns
@@ -694,5 +792,6 @@ Many implementations combine multiple patterns. For example:
 - **Healthcare portal**: Healthcare + Payment
 - **Fintech**: Payment + Identity + General PII
 - **AI assistants**: AI/LLM + any other pattern
+- **AI training data**: Bulk Data De-identification + AI/LLM
 
 When combining patterns, create separate tables for each data type and apply the appropriate compliance tags and access controls to each.

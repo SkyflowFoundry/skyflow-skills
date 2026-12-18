@@ -8,7 +8,7 @@
     },
     "description": "This API controls aspects of your account and schema, including workspaces, vaults, keys, users, permissions, and more.\n\nThe Management API is available from two base URIs:\n\n- **Sandbox:** https://manage.skyflowapis-preview.com\n- **Production:** https://manage.skyflowapis.com\n\nWhen you make an API call, you need to add two headers:\n\n| Header | Value | Example |\n| --- | --- | --- |\n| Authorization | A Bearer Token. See [API Authentication](/docs/fundamentals/api-authentication). | `Authorization: Bearer eyJhbGciOiJSUzI...1NiIsJdfPA` |\n| X-Skyflow-Account-ID | Your Skyflow account ID. | `X-Skyflow-Account-ID: h451b763713e4424a7jke1bbkbbc84ef` |",
     "title": "Management API",
-    "version": "2026.04",
+    "version": "2026.11",
     "license": {
       "name": "Proprietary",
       "url": "https://docs.skyflow.com"
@@ -1331,56 +1331,30 @@
     },
     "/v1/sts/config": {
       "get": {
-        "description": "Lists STS configurations for given account",
-        "operationId": "TokenExchangeService_ListSTSConfigs",
-        "parameters": [
-          {
-            "description": "position at which to start returning results.",
-            "in": "query",
-            "name": "offset",
-            "schema": {
-              "default": "0",
-              "format": "int64",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Number of results to return.",
-            "in": "query",
-            "name": "limit",
-            "schema": {
-              "default": "25",
-              "format": "int64",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter that limits results to those that match the specified name.",
-            "in": "query",
-            "name": "name",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "ID of the account.",
-            "in": "query",
-            "name": "accountID",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "description": "Lists STS configurations for the given account.",
+        "operationId": "list-sts-configs",
+        "parameters": [],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/v1ListSTSConfigResponse"
+                  "$ref": "#/components/schemas/ListSTSConfigResponse"
                 }
               }
             },
-            "description": "A successful response."
+            "description": "OK",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
           },
           "404": {
             "content": {
@@ -1391,7 +1365,11 @@
                 }
               }
             },
-            "description": "Returned when the resource does not exist."
+            "description": "Returned when the resource does not exist.",
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
           },
           "default": {
             "content": {
@@ -1408,16 +1386,24 @@
         "tags": [
           "Token Exchange"
         ],
-        "x-severity": 3
+        "x-severity": 3,
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ]
       },
       "post": {
-        "description": "Creates a new STS configuration",
-        "operationId": "TokenExchangeService_CreateSTSConfig",
+        "description": "Creates a new STS configuration.",
+        "operationId": "create-sts-config",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/v1CreateSTSConfigRequest"
+                "$ref": "#/components/schemas/CreateSTSConfigRequest"
               }
             }
           },
@@ -1428,11 +1414,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/v1CreateSTSConfigResponse"
+                  "$ref": "#/components/schemas/CreateSTSConfigResponse"
                 }
               }
             },
-            "description": "A successful response."
+            "description": "OK",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
           },
           "404": {
             "content": {
@@ -1443,7 +1440,11 @@
                 }
               }
             },
-            "description": "Returned when the resource does not exist."
+            "description": "Returned when the resource does not exist.",
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
           },
           "default": {
             "content": {
@@ -1460,18 +1461,25 @@
         "tags": [
           "Token Exchange"
         ],
-        "x-codegen-request-body-name": "body"
+        "x-codegen-request-body-name": "body",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ]
       }
     },
     "/v1/sts/config/{ID}": {
       "delete": {
-        "description": "Deletes an STS configuration",
-        "operationId": "TokenExchangeService_DeleteSTSConfig",
+        "description": "Deletes an STS configuration.",
+        "operationId": "delete-sts-config",
         "parameters": [
           {
-            "description": "ID of the STS config to delete",
-            "in": "path",
             "name": "ID",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string"
@@ -1483,11 +1491,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/v1DeleteSTSConfigResponse"
+                  "$ref": "#/components/schemas/DeleteSTSConfigResponse"
                 }
               }
             },
-            "description": "A successful response."
+            "description": "OK",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
           },
           "404": {
             "content": {
@@ -1498,7 +1517,11 @@
                 }
               }
             },
-            "description": "Returned when the resource does not exist."
+            "description": "Returned when the resource does not exist.",
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
           },
           "default": {
             "content": {
@@ -1514,16 +1537,23 @@
         "summary": "Delete STS Config",
         "tags": [
           "Token Exchange"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
         ]
       },
       "get": {
-        "description": "Fetches an STS configuration by ID",
-        "operationId": "TokenExchangeService_GetSTSConfig",
+        "description": "Fetches an STS configuration by ID.",
+        "operationId": "get-sts-config",
         "parameters": [
           {
-            "description": "ID of the STS config to retrieve",
-            "in": "path",
             "name": "ID",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string"
@@ -1535,11 +1565,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/v1STSConfig"
+                  "$ref": "#/components/schemas/STSConfig"
                 }
               }
             },
-            "description": "A successful response."
+            "description": "OK",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
           },
           "404": {
             "content": {
@@ -1550,7 +1591,11 @@
                 }
               }
             },
-            "description": "Returned when the resource does not exist."
+            "description": "Returned when the resource does not exist.",
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
           },
           "default": {
             "content": {
@@ -1566,16 +1611,23 @@
         "summary": "Get STS Config",
         "tags": [
           "Token Exchange"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
         ]
       },
       "post": {
-        "description": "Updates an existing STS configuration",
-        "operationId": "TokenExchangeService_UpdateSTSConfig",
+        "description": "Updates an existing STS configuration.",
+        "operationId": "update-sts-config",
         "parameters": [
           {
-            "description": "ID of the STS config to update",
-            "in": "path",
             "name": "ID",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string"
@@ -1586,7 +1638,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TokenExchangeServiceUpdateSTSConfigBody"
+                "$ref": "#/components/schemas/UpdateSTSConfigRequest"
               }
             }
           },
@@ -1597,11 +1649,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/v1STSConfig"
+                  "$ref": "#/components/schemas/STSConfig"
                 }
               }
             },
-            "description": "A successful response."
+            "description": "OK",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
           },
           "404": {
             "content": {
@@ -1612,7 +1675,11 @@
                 }
               }
             },
-            "description": "Returned when the resource does not exist."
+            "description": "Returned when the resource does not exist.",
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
           },
           "default": {
             "content": {
@@ -1629,7 +1696,15 @@
         "tags": [
           "Token Exchange"
         ],
-        "x-codegen-request-body-name": "body"
+        "x-codegen-request-body-name": "body",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ]
       }
     },
     "/v1/base-data-types": {
@@ -1785,15 +1860,15 @@
     "/v1/detect/configurations": {
       "post": {
         "summary": "Create Detect Configuration",
-        "description": "Create a new configuration to manage tokenization, transformations, regex filters, entity-to-column mappings, and more.",
-        "operationId": "create_detect_configuration",
+        "description": "Creates a new detect configuration.",
+        "operationId": "create-detect-config",
         "security": [
           {
             "Bearer": []
           }
         ],
         "tags": [
-          "Detect Configurations"
+          "Detect Configurations V1"
         ],
         "x-severity": 2,
         "x-permission": "detect.invoker",
@@ -1802,7 +1877,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/detect_configuration"
+                "$ref": "#/components/schemas/DetectConfig"
               },
               "examples": {
                 "Create": {
@@ -1814,16 +1889,19 @@
         },
         "responses": {
           "200": {
-            "description": "Successful create response.",
+            "description": "OK",
             "headers": {
               "x-request-id": {
+                "$ref": "#/components/headers/x-request-id"
+              },
+              "X-Request-ID": {
                 "$ref": "#/components/headers/x-request-id"
               }
             },
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/create_detect_configuration_response"
+                  "$ref": "#/components/schemas/CreateDetectConfigResponse"
                 },
                 "examples": {
                   "Create": {
@@ -1845,82 +1923,25 @@
           "500": {
             "$ref": "#/components/responses/500"
           }
-        }
-      },
-      "get": {
-        "summary": "List Detect Configurations",
-        "description": "Retrieve all available Detect configurations.",
-        "operationId": "list_detect_configurations",
-        "security": [
-          {
-            "Bearer": []
-          }
+        },
+        "x-fern-audiences": [
+          "external"
         ],
-        "tags": [
-          "Detect Configurations"
-        ],
-        "x-severity": 2,
-        "x-permission": "detect.invoker",
-        "parameters": [
-          {
-            "name": "vault_id",
-            "in": "query",
-            "description": "ID of the vault for which to retrieve configurations.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "f4b3b3b33b3b3b3b3b3b3b3b3b3b3b3b"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response listing detect configurations.",
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/x-request-id"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/list_detect_configurations_response"
-                },
-                "examples": {
-                  "List": {
-                    "$ref": "#/components/examples/list_configurations_response_example"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          },
-          "404": {
-            "$ref": "#/components/responses/404"
-          },
-          "500": {
-            "$ref": "#/components/responses/500"
-          }
-        }
+        "deprecated": true
       }
     },
     "/v1/detect/configurations/{configuration_id}": {
       "get": {
         "summary": "Get Detect Configuration",
-        "description": "Retrieve a configuration by its unique identifier.",
-        "operationId": "get_detect_configuration",
+        "description": "Returns the specified Detect Configuration.",
+        "operationId": "get-detect-config",
         "security": [
           {
             "Bearer": []
           }
         ],
         "tags": [
-          "Detect Configurations"
+          "Detect Configurations V1"
         ],
         "x-severity": 2,
         "x-permission": "detect.invoker",
@@ -1928,26 +1949,27 @@
           {
             "name": "configuration_id",
             "in": "path",
-            "description": "Unique ID of the configuration.",
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "example": "f4b3b3b33b3b3b3b3b3b3b3b3b3b3b3b"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful read response.",
+            "description": "OK",
             "headers": {
               "x-request-id": {
+                "$ref": "#/components/headers/x-request-id"
+              },
+              "X-Request-ID": {
                 "$ref": "#/components/headers/x-request-id"
               }
             },
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/get_detect_configuration_response"
+                  "$ref": "#/components/schemas/GetDetectConfigResponse"
                 },
                 "examples": {
                   "Get": {
@@ -1969,19 +1991,23 @@
           "500": {
             "$ref": "#/components/responses/500"
           }
-        }
+        },
+        "x-fern-audiences": [
+          "external"
+        ],
+        "deprecated": true
       },
       "put": {
         "summary": "Update Detect Configuration",
-        "description": "Update an existing Detect configuration. Fields omitted in the request body are removed from the configuration.",
-        "operationId": "update_detect_configuration",
+        "description": "Updates the specified Detect Configuration.",
+        "operationId": "update-detect-config",
         "security": [
           {
             "Bearer": []
           }
         ],
         "tags": [
-          "Detect Configurations"
+          "Detect Configurations V1"
         ],
         "x-severity": 2,
         "x-permission": "detect.invoker",
@@ -1989,12 +2015,10 @@
           {
             "name": "configuration_id",
             "in": "path",
-            "description": "Unique ID of the configuration.",
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "example": "f4b3b3b33b3b3b3b3b3b3b3b3b3b3b3b"
+            }
           }
         ],
         "requestBody": {
@@ -2003,7 +2027,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/detect_configuration"
+                "$ref": "#/components/schemas/DetectConfig"
               },
               "examples": {
                 "Update": {
@@ -2015,16 +2039,19 @@
         },
         "responses": {
           "200": {
-            "description": "Successful update response. Returns an empty object.",
+            "description": "OK",
             "headers": {
               "x-request-id": {
+                "$ref": "#/components/headers/x-request-id"
+              },
+              "X-Request-ID": {
                 "$ref": "#/components/headers/x-request-id"
               }
             },
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/detect_configuration"
+                  "$ref": "#/components/schemas/UpdateDetectConfigResponse"
                 },
                 "examples": {
                   "Update": {
@@ -2046,19 +2073,23 @@
           "500": {
             "$ref": "#/components/responses/500"
           }
-        }
+        },
+        "x-fern-audiences": [
+          "external"
+        ],
+        "deprecated": true
       },
       "delete": {
         "summary": "Delete Detect Configuration",
-        "description": "Delete a configuration",
-        "operationId": "delete_detect_configuration",
+        "description": "Deletes the specified Detect Configuration.",
+        "operationId": "delete-detect-config",
         "security": [
           {
             "Bearer": []
           }
         ],
         "tags": [
-          "Detect Configurations"
+          "Detect Configurations V1"
         ],
         "x-severity": 2,
         "x-permission": "detect.invoker",
@@ -2066,26 +2097,28 @@
           {
             "name": "configuration_id",
             "in": "path",
-            "description": "Unique ID of the configuration.",
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "example": "f4b3b3b33b3b3b3b3b3b3b3b3b3b3b3b"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful delete response. Returns an empty object.",
+            "description": "OK",
             "headers": {
               "x-request-id": {
+                "$ref": "#/components/headers/x-request-id"
+              },
+              "X-Request-ID": {
                 "$ref": "#/components/headers/x-request-id"
               }
             },
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "$ref": "#/components/schemas/DeleteDetectConfigResponse"
                 },
                 "examples": {
                   "Delete": {
@@ -2107,7 +2140,11 @@
           "500": {
             "$ref": "#/components/responses/500"
           }
-        }
+        },
+        "x-fern-audiences": [
+          "external"
+        ],
+        "deprecated": true
       }
     },
     "/v1/field-templates": {
@@ -3381,7 +3418,7 @@
     },
     "/v1/functionTags": {
       "get": {
-        "description": "Returns all function tags for all accounts.",
+        "description": "Returns all function tags for the specified account.",
         "operationId": "list-all-function-tags",
         "parameters": [
           {
@@ -5312,7 +5349,8 @@
                 }
               }
             },
-            "description": "Returned when the resource does not exist."
+            "description": "Returned when the resource does not exist.",
+            "$ref": "#/components/responses/404"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -5399,7 +5437,8 @@
                 }
               }
             },
-            "description": "Returned when the resource does not exist."
+            "description": "Returned when the resource does not exist.",
+            "$ref": "#/components/responses/404"
           },
           "409": {
             "$ref": "#/components/responses/409"
@@ -12747,7 +12786,7 @@
           "Connections"
         ],
         "summary": "Update Connection Secrets",
-        "description": "Update the specified secrets for a connection. Other secrets aren't updated. All properties for a secret must be specified together. For example, to update the `routeSecret`, you must specify both `publicKey` and `privateKey`.",
+        "description": "Update the specified secrets for a connection. Other secrets aren't updated. All properties for a secret must be specified together. For example, to update the `routeSecret`, you must specify both `publicKey` and `privateKey`. Send a JSON body, or `multipart/form-data` with an optional `data` part holding the JSON body and one part per key file, named after its field (for example, `routeSecret.privateKey`).",
         "operationId": "update_secrets",
         "parameters": [
           {
@@ -12765,6 +12804,68 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateConnectionSecretRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "description": "Optional. The JSON request body. A field sent as a file must be absent or empty here."
+                  },
+                  "routeSecret.publicKey": {
+                    "type": "string",
+                    "description": "Client certificate file for MTLS authentication.",
+                    "format": "binary"
+                  },
+                  "routeSecret.privateKey": {
+                    "type": "string",
+                    "description": "Private key file for MTLS authentication.",
+                    "format": "binary"
+                  },
+                  "mleAuthSecret.publicKeyMLE": {
+                    "type": "string",
+                    "description": "Public key file for message-level encryption.",
+                    "format": "binary"
+                  },
+                  "mleAuthSecret.privateKeyMLE": {
+                    "type": "string",
+                    "description": "Private key file for message-level encryption.",
+                    "format": "binary"
+                  },
+                  "messageSecrets.encPublicKey": {
+                    "type": "string",
+                    "description": "Public key file for encrypting messages.",
+                    "format": "binary"
+                  },
+                  "messageSecrets.encPrivateKey": {
+                    "type": "string",
+                    "description": "Private key file for encrypting messages.",
+                    "format": "binary"
+                  },
+                  "messageSecrets.signPublicKey": {
+                    "type": "string",
+                    "description": "Public key file for signing messages.",
+                    "format": "binary"
+                  },
+                  "messageSecrets.signPrivateKey": {
+                    "type": "string",
+                    "description": "Private key file for signing messages.",
+                    "format": "binary"
+                  },
+                  "oAuth1aSecret.consumerSecret": {
+                    "type": "string",
+                    "description": "Private key file for OAuth 1.0a.",
+                    "format": "binary"
+                  },
+                  "soapAuthSecret.keyStore": {
+                    "type": "string",
+                    "description": "Keystore file for SOAP authentication: a PFX (PKCS#12) file, or a PEM private key.",
+                    "format": "binary"
+                  }
+                },
+                "additionalProperties": false
               }
             }
           },
@@ -12872,6 +12973,1250 @@
         ],
         "x-fern-audiences": [
           "external"
+        ]
+      }
+    },
+    "/v1/detect/configurations/getAll/{vault_id}": {
+      "get": {
+        "tags": [
+          "Detect Configurations V1"
+        ],
+        "summary": "List Detect Configurations",
+        "description": "Returns all Detect Configurations for the vault.",
+        "operationId": "list-detect-configs",
+        "parameters": [
+          {
+            "name": "vault_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAllDetectConfigResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ],
+        "deprecated": true
+      }
+    },
+    "/v2/detect/configurations": {
+      "post": {
+        "tags": [
+          "Detect Configurations V2"
+        ],
+        "summary": "Create Detect Configuration V2",
+        "description": "Creates a new detect configuration.<br/><br/>Requires the Detect Manager or Vault Owner role for the vault.<br/><br/><b>Note</b>: V2 API is in beta.",
+        "operationId": "create-detect-config-v2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetectConfigV2"
+              },
+              "examples": {
+                "Placeholders": {
+                  "value": {
+                    "name": "pii-redaction-config",
+                    "description": "De-identifies PII in text and files",
+                    "vaultId": "$VAULT_ID",
+                    "detect": {
+                      "entities": [
+                        {
+                          "entityType": "NAME",
+                          "deidentificationType": "VAULT_TOKEN",
+                          "destination": "persons.name"
+                        },
+                        {
+                          "entityType": "DOB",
+                          "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                          "transformation": {
+                            "shiftDates": {
+                              "minDays": 10,
+                              "maxDays": 30
+                            }
+                          }
+                        },
+                        {
+                          "entityType": "ALL",
+                          "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                        }
+                      ],
+                      "objectEntities": [
+                        {
+                          "entityType": "FACE",
+                          "deidentificationType": "REDACT"
+                        }
+                      ],
+                      "restrict": {
+                        "pattern": [
+                          "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                        ]
+                      },
+                      "skip": {
+                        "pattern": [
+                          "Skyflow"
+                        ]
+                      },
+                      "customTypes": [
+                        {
+                          "label": "EMPLOYEE_ID",
+                          "match": [
+                            "EMP-[0-9]{6}"
+                          ]
+                        }
+                      ],
+                      "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                    },
+                    "media": {
+                      "audio": {
+                        "outputProcessedAudio": true,
+                        "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                        "bleep": {
+                          "startPadding": 0.5,
+                          "stopPadding": 0.2,
+                          "frequency": 600,
+                          "gain": -3
+                        }
+                      },
+                      "document": {
+                        "pdf": {
+                          "processingMode": "TEXT_LAYER",
+                          "density": 200,
+                          "maxResolution": 3000
+                        }
+                      },
+                      "image": {
+                        "outputProcessedImage": true,
+                        "outputOcrText": false,
+                        "maskingMethod": "BLACKBOX"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateDetectConfigResponseV2"
+                },
+                "examples": {
+                  "Placeholders": {
+                    "value": {
+                      "configurationId": "$CONFIGURATION_ID"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ],
+        "x-examples": [
+          {
+            "name": "Placeholders",
+            "request": {
+              "body": {
+                "name": "pii-redaction-config",
+                "description": "De-identifies PII in text and files",
+                "vaultId": "$VAULT_ID",
+                "detect": {
+                  "entities": [
+                    {
+                      "entityType": "NAME",
+                      "deidentificationType": "VAULT_TOKEN",
+                      "destination": "persons.name"
+                    },
+                    {
+                      "entityType": "DOB",
+                      "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                      "transformation": {
+                        "shiftDates": {
+                          "minDays": 10,
+                          "maxDays": 30
+                        }
+                      }
+                    },
+                    {
+                      "entityType": "ALL",
+                      "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                    }
+                  ],
+                  "objectEntities": [
+                    {
+                      "entityType": "FACE",
+                      "deidentificationType": "REDACT"
+                    }
+                  ],
+                  "restrict": {
+                    "pattern": [
+                      "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                    ]
+                  },
+                  "skip": {
+                    "pattern": [
+                      "Skyflow"
+                    ]
+                  },
+                  "customTypes": [
+                    {
+                      "label": "EMPLOYEE_ID",
+                      "match": [
+                        "EMP-[0-9]{6}"
+                      ]
+                    }
+                  ],
+                  "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                },
+                "media": {
+                  "audio": {
+                    "outputProcessedAudio": true,
+                    "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                    "bleep": {
+                      "startPadding": 0.5,
+                      "stopPadding": 0.2,
+                      "frequency": 600,
+                      "gain": -3
+                    }
+                  },
+                  "document": {
+                    "pdf": {
+                      "processingMode": "TEXT_LAYER",
+                      "density": 200,
+                      "maxResolution": 3000
+                    }
+                  },
+                  "image": {
+                    "outputProcessedImage": true,
+                    "outputOcrText": false,
+                    "maskingMethod": "BLACKBOX"
+                  }
+                }
+              }
+            },
+            "response": {
+              "200": {
+                "body": {
+                  "configurationId": "$CONFIGURATION_ID"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v2/detect/configurations/vaults/{vaultId}": {
+      "get": {
+        "tags": [
+          "Detect Configurations V2"
+        ],
+        "summary": "List Detect Configurations V2",
+        "description": "Returns all Detect Configurations for the vault.<br/><br/>Requires the Detect Invoker, Detect Manager or Vault Owner role for the vault.<br/><br/><b>Note</b>: V2 API is in beta.",
+        "operationId": "list-detect-configs-v2",
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDetectConfigResponseV2"
+                },
+                "examples": {
+                  "Placeholders": {
+                    "value": {
+                      "configurations": [
+                        {
+                          "id": "$CONFIGURATION_ID",
+                          "name": "pii-redaction-config",
+                          "description": "De-identifies PII in text and files",
+                          "vaultId": "$VAULT_ID",
+                          "detect": {
+                            "entities": [
+                              {
+                                "entityType": "NAME",
+                                "deidentificationType": "VAULT_TOKEN",
+                                "destination": "persons.name"
+                              },
+                              {
+                                "entityType": "DOB",
+                                "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                                "transformation": {
+                                  "shiftDates": {
+                                    "minDays": 10,
+                                    "maxDays": 30
+                                  }
+                                }
+                              },
+                              {
+                                "entityType": "ALL",
+                                "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                              }
+                            ],
+                            "objectEntities": [
+                              {
+                                "entityType": "FACE",
+                                "deidentificationType": "REDACT"
+                              }
+                            ],
+                            "restrict": {
+                              "pattern": [
+                                "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                              ]
+                            },
+                            "skip": {
+                              "pattern": [
+                                "Skyflow"
+                              ]
+                            },
+                            "customTypes": [
+                              {
+                                "label": "EMPLOYEE_ID",
+                                "match": [
+                                  "EMP-[0-9]{6}"
+                                ]
+                              }
+                            ],
+                            "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                          },
+                          "media": {
+                            "audio": {
+                              "outputProcessedAudio": true,
+                              "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                              "bleep": {
+                                "startPadding": 0.5,
+                                "stopPadding": 0.2,
+                                "frequency": 600,
+                                "gain": -3
+                              }
+                            },
+                            "document": {
+                              "pdf": {
+                                "processingMode": "TEXT_LAYER",
+                                "density": 200,
+                                "maxResolution": 3000
+                              }
+                            },
+                            "image": {
+                              "outputProcessedImage": true,
+                              "outputOcrText": false,
+                              "maskingMethod": "BLACKBOX"
+                            }
+                          },
+                          "vaultType": "PRIVACYDB"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ],
+        "x-examples": [
+          {
+            "name": "Placeholders",
+            "response": {
+              "200": {
+                "body": {
+                  "configurations": [
+                    {
+                      "id": "$CONFIGURATION_ID",
+                      "name": "pii-redaction-config",
+                      "description": "De-identifies PII in text and files",
+                      "vaultId": "$VAULT_ID",
+                      "detect": {
+                        "entities": [
+                          {
+                            "entityType": "NAME",
+                            "deidentificationType": "VAULT_TOKEN",
+                            "destination": "persons.name"
+                          },
+                          {
+                            "entityType": "DOB",
+                            "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                            "transformation": {
+                              "shiftDates": {
+                                "minDays": 10,
+                                "maxDays": 30
+                              }
+                            }
+                          },
+                          {
+                            "entityType": "ALL",
+                            "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                          }
+                        ],
+                        "objectEntities": [
+                          {
+                            "entityType": "FACE",
+                            "deidentificationType": "REDACT"
+                          }
+                        ],
+                        "restrict": {
+                          "pattern": [
+                            "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                          ]
+                        },
+                        "skip": {
+                          "pattern": [
+                            "Skyflow"
+                          ]
+                        },
+                        "customTypes": [
+                          {
+                            "label": "EMPLOYEE_ID",
+                            "match": [
+                              "EMP-[0-9]{6}"
+                            ]
+                          }
+                        ],
+                        "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                      },
+                      "media": {
+                        "audio": {
+                          "outputProcessedAudio": true,
+                          "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                          "bleep": {
+                            "startPadding": 0.5,
+                            "stopPadding": 0.2,
+                            "frequency": 600,
+                            "gain": -3
+                          }
+                        },
+                        "document": {
+                          "pdf": {
+                            "processingMode": "TEXT_LAYER",
+                            "density": 200,
+                            "maxResolution": 3000
+                          }
+                        },
+                        "image": {
+                          "outputProcessedImage": true,
+                          "outputOcrText": false,
+                          "maskingMethod": "BLACKBOX"
+                        }
+                      },
+                      "vaultType": "PRIVACYDB"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "x-external-query-parameters": [
+          "page",
+          "limit"
+        ]
+      }
+    },
+    "/v2/detect/configurations/{configurationId}": {
+      "get": {
+        "tags": [
+          "Detect Configurations V2"
+        ],
+        "summary": "Get Detect Configuration V2",
+        "description": "Returns the specified Detect Configuration.<br/><br/>Requires the Detect Invoker, Detect Manager or Vault Owner role for the vault.<br/><br/><b>Note</b>: V2 API is in beta.",
+        "operationId": "get-detect-config-v2",
+        "parameters": [
+          {
+            "name": "configurationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDetectConfigResponseV2"
+                },
+                "examples": {
+                  "Placeholders": {
+                    "value": {
+                      "config": {
+                        "id": "$CONFIGURATION_ID",
+                        "name": "pii-redaction-config",
+                        "description": "De-identifies PII in text and files",
+                        "vaultId": "$VAULT_ID",
+                        "detect": {
+                          "entities": [
+                            {
+                              "entityType": "NAME",
+                              "deidentificationType": "VAULT_TOKEN",
+                              "destination": "persons.name"
+                            },
+                            {
+                              "entityType": "DOB",
+                              "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                              "transformation": {
+                                "shiftDates": {
+                                  "minDays": 10,
+                                  "maxDays": 30
+                                }
+                              }
+                            },
+                            {
+                              "entityType": "ALL",
+                              "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                            }
+                          ],
+                          "objectEntities": [
+                            {
+                              "entityType": "FACE",
+                              "deidentificationType": "REDACT"
+                            }
+                          ],
+                          "restrict": {
+                            "pattern": [
+                              "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                            ]
+                          },
+                          "skip": {
+                            "pattern": [
+                              "Skyflow"
+                            ]
+                          },
+                          "customTypes": [
+                            {
+                              "label": "EMPLOYEE_ID",
+                              "match": [
+                                "EMP-[0-9]{6}"
+                              ]
+                            }
+                          ],
+                          "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                        },
+                        "media": {
+                          "audio": {
+                            "outputProcessedAudio": true,
+                            "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                            "bleep": {
+                              "startPadding": 0.5,
+                              "stopPadding": 0.2,
+                              "frequency": 600,
+                              "gain": -3
+                            }
+                          },
+                          "document": {
+                            "pdf": {
+                              "processingMode": "TEXT_LAYER",
+                              "density": 200,
+                              "maxResolution": 3000
+                            }
+                          },
+                          "image": {
+                            "outputProcessedImage": true,
+                            "outputOcrText": false,
+                            "maskingMethod": "BLACKBOX"
+                          }
+                        },
+                        "vaultType": "PRIVACYDB"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ],
+        "x-examples": [
+          {
+            "name": "Placeholders",
+            "response": {
+              "200": {
+                "body": {
+                  "config": {
+                    "id": "$CONFIGURATION_ID",
+                    "name": "pii-redaction-config",
+                    "description": "De-identifies PII in text and files",
+                    "vaultId": "$VAULT_ID",
+                    "detect": {
+                      "entities": [
+                        {
+                          "entityType": "NAME",
+                          "deidentificationType": "VAULT_TOKEN",
+                          "destination": "persons.name"
+                        },
+                        {
+                          "entityType": "DOB",
+                          "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                          "transformation": {
+                            "shiftDates": {
+                              "minDays": 10,
+                              "maxDays": 30
+                            }
+                          }
+                        },
+                        {
+                          "entityType": "ALL",
+                          "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                        }
+                      ],
+                      "objectEntities": [
+                        {
+                          "entityType": "FACE",
+                          "deidentificationType": "REDACT"
+                        }
+                      ],
+                      "restrict": {
+                        "pattern": [
+                          "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                        ]
+                      },
+                      "skip": {
+                        "pattern": [
+                          "Skyflow"
+                        ]
+                      },
+                      "customTypes": [
+                        {
+                          "label": "EMPLOYEE_ID",
+                          "match": [
+                            "EMP-[0-9]{6}"
+                          ]
+                        }
+                      ],
+                      "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                    },
+                    "media": {
+                      "audio": {
+                        "outputProcessedAudio": true,
+                        "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                        "bleep": {
+                          "startPadding": 0.5,
+                          "stopPadding": 0.2,
+                          "frequency": 600,
+                          "gain": -3
+                        }
+                      },
+                      "document": {
+                        "pdf": {
+                          "processingMode": "TEXT_LAYER",
+                          "density": 200,
+                          "maxResolution": 3000
+                        }
+                      },
+                      "image": {
+                        "outputProcessedImage": true,
+                        "outputOcrText": false,
+                        "maskingMethod": "BLACKBOX"
+                      }
+                    },
+                    "vaultType": "PRIVACYDB"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Detect Configurations V2"
+        ],
+        "summary": "Update Detect Configuration V2",
+        "description": "Updates the specified Detect Configuration.<br/><br/>Requires the Detect Manager or Vault Owner role for the vault.<br/><br/><b>Note</b>: V2 API is in beta.",
+        "operationId": "update-detect-config-v2",
+        "parameters": [
+          {
+            "name": "configurationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetectConfigV2"
+              },
+              "examples": {
+                "Placeholders": {
+                  "value": {
+                    "name": "pii-redaction-config",
+                    "description": "De-identifies PII in text and files",
+                    "vaultId": "$VAULT_ID",
+                    "detect": {
+                      "entities": [
+                        {
+                          "entityType": "NAME",
+                          "deidentificationType": "VAULT_TOKEN",
+                          "destination": "persons.name"
+                        },
+                        {
+                          "entityType": "DOB",
+                          "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                          "transformation": {
+                            "shiftDates": {
+                              "minDays": 10,
+                              "maxDays": 30
+                            }
+                          }
+                        },
+                        {
+                          "entityType": "ALL",
+                          "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                        }
+                      ],
+                      "objectEntities": [
+                        {
+                          "entityType": "FACE",
+                          "deidentificationType": "REDACT"
+                        }
+                      ],
+                      "restrict": {
+                        "pattern": [
+                          "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                        ]
+                      },
+                      "skip": {
+                        "pattern": [
+                          "Skyflow"
+                        ]
+                      },
+                      "customTypes": [
+                        {
+                          "label": "EMPLOYEE_ID",
+                          "match": [
+                            "EMP-[0-9]{6}"
+                          ]
+                        }
+                      ],
+                      "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                    },
+                    "media": {
+                      "audio": {
+                        "outputProcessedAudio": true,
+                        "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                        "bleep": {
+                          "startPadding": 0.5,
+                          "stopPadding": 0.2,
+                          "frequency": 600,
+                          "gain": -3
+                        }
+                      },
+                      "document": {
+                        "pdf": {
+                          "processingMode": "TEXT_LAYER",
+                          "density": 200,
+                          "maxResolution": 3000
+                        }
+                      },
+                      "image": {
+                        "outputProcessedImage": true,
+                        "outputOcrText": false,
+                        "maskingMethod": "BLACKBOX"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateDetectConfigResponseV2"
+                },
+                "examples": {
+                  "Placeholders": {
+                    "value": {
+                      "config": {
+                        "id": "$CONFIGURATION_ID",
+                        "name": "pii-redaction-config",
+                        "description": "De-identifies PII in text and files",
+                        "vaultId": "$VAULT_ID",
+                        "detect": {
+                          "entities": [
+                            {
+                              "entityType": "NAME",
+                              "deidentificationType": "VAULT_TOKEN",
+                              "destination": "persons.name"
+                            },
+                            {
+                              "entityType": "DOB",
+                              "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                              "transformation": {
+                                "shiftDates": {
+                                  "minDays": 10,
+                                  "maxDays": 30
+                                }
+                              }
+                            },
+                            {
+                              "entityType": "ALL",
+                              "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                            }
+                          ],
+                          "objectEntities": [
+                            {
+                              "entityType": "FACE",
+                              "deidentificationType": "REDACT"
+                            }
+                          ],
+                          "restrict": {
+                            "pattern": [
+                              "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                            ]
+                          },
+                          "skip": {
+                            "pattern": [
+                              "Skyflow"
+                            ]
+                          },
+                          "customTypes": [
+                            {
+                              "label": "EMPLOYEE_ID",
+                              "match": [
+                                "EMP-[0-9]{6}"
+                              ]
+                            }
+                          ],
+                          "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                        },
+                        "media": {
+                          "audio": {
+                            "outputProcessedAudio": true,
+                            "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                            "bleep": {
+                              "startPadding": 0.5,
+                              "stopPadding": 0.2,
+                              "frequency": 600,
+                              "gain": -3
+                            }
+                          },
+                          "document": {
+                            "pdf": {
+                              "processingMode": "TEXT_LAYER",
+                              "density": 200,
+                              "maxResolution": 3000
+                            }
+                          },
+                          "image": {
+                            "outputProcessedImage": true,
+                            "outputOcrText": false,
+                            "maskingMethod": "BLACKBOX"
+                          }
+                        },
+                        "vaultType": "PRIVACYDB"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ],
+        "x-examples": [
+          {
+            "name": "Placeholders",
+            "request": {
+              "body": {
+                "name": "pii-redaction-config",
+                "description": "De-identifies PII in text and files",
+                "vaultId": "$VAULT_ID",
+                "detect": {
+                  "entities": [
+                    {
+                      "entityType": "NAME",
+                      "deidentificationType": "VAULT_TOKEN",
+                      "destination": "persons.name"
+                    },
+                    {
+                      "entityType": "DOB",
+                      "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                      "transformation": {
+                        "shiftDates": {
+                          "minDays": 10,
+                          "maxDays": 30
+                        }
+                      }
+                    },
+                    {
+                      "entityType": "ALL",
+                      "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                    }
+                  ],
+                  "objectEntities": [
+                    {
+                      "entityType": "FACE",
+                      "deidentificationType": "REDACT"
+                    }
+                  ],
+                  "restrict": {
+                    "pattern": [
+                      "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                    ]
+                  },
+                  "skip": {
+                    "pattern": [
+                      "Skyflow"
+                    ]
+                  },
+                  "customTypes": [
+                    {
+                      "label": "EMPLOYEE_ID",
+                      "match": [
+                        "EMP-[0-9]{6}"
+                      ]
+                    }
+                  ],
+                  "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                },
+                "media": {
+                  "audio": {
+                    "outputProcessedAudio": true,
+                    "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                    "bleep": {
+                      "startPadding": 0.5,
+                      "stopPadding": 0.2,
+                      "frequency": 600,
+                      "gain": -3
+                    }
+                  },
+                  "document": {
+                    "pdf": {
+                      "processingMode": "TEXT_LAYER",
+                      "density": 200,
+                      "maxResolution": 3000
+                    }
+                  },
+                  "image": {
+                    "outputProcessedImage": true,
+                    "outputOcrText": false,
+                    "maskingMethod": "BLACKBOX"
+                  }
+                }
+              }
+            },
+            "response": {
+              "200": {
+                "body": {
+                  "config": {
+                    "id": "$CONFIGURATION_ID",
+                    "name": "pii-redaction-config",
+                    "description": "De-identifies PII in text and files",
+                    "vaultId": "$VAULT_ID",
+                    "detect": {
+                      "entities": [
+                        {
+                          "entityType": "NAME",
+                          "deidentificationType": "VAULT_TOKEN",
+                          "destination": "persons.name"
+                        },
+                        {
+                          "entityType": "DOB",
+                          "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                          "transformation": {
+                            "shiftDates": {
+                              "minDays": 10,
+                              "maxDays": 30
+                            }
+                          }
+                        },
+                        {
+                          "entityType": "ALL",
+                          "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                        }
+                      ],
+                      "objectEntities": [
+                        {
+                          "entityType": "FACE",
+                          "deidentificationType": "REDACT"
+                        }
+                      ],
+                      "restrict": {
+                        "pattern": [
+                          "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                        ]
+                      },
+                      "skip": {
+                        "pattern": [
+                          "Skyflow"
+                        ]
+                      },
+                      "customTypes": [
+                        {
+                          "label": "EMPLOYEE_ID",
+                          "match": [
+                            "EMP-[0-9]{6}"
+                          ]
+                        }
+                      ],
+                      "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                    },
+                    "media": {
+                      "audio": {
+                        "outputProcessedAudio": true,
+                        "outputTranscription": "DIARIZED_TRANSCRIPTION",
+                        "bleep": {
+                          "startPadding": 0.5,
+                          "stopPadding": 0.2,
+                          "frequency": 600,
+                          "gain": -3
+                        }
+                      },
+                      "document": {
+                        "pdf": {
+                          "processingMode": "TEXT_LAYER",
+                          "density": 200,
+                          "maxResolution": 3000
+                        }
+                      },
+                      "image": {
+                        "outputProcessedImage": true,
+                        "outputOcrText": false,
+                        "maskingMethod": "BLACKBOX"
+                      }
+                    },
+                    "vaultType": "PRIVACYDB"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Detect Configurations V2"
+        ],
+        "summary": "Delete Detect Configuration V2",
+        "description": "Deletes the specified Detect Configuration.<br/><br/>Requires the Detect Manager or Vault Owner role for the vault.<br/><br/><b>Note</b>: V2 API is in beta.",
+        "operationId": "delete-detect-config-v2",
+        "parameters": [
+          {
+            "name": "configurationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteDetectConfigResponseV2"
+                },
+                "examples": {
+                  "Placeholders": {
+                    "value": {
+                      "configurationId": "$CONFIGURATION_ID"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/x-request-id"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-fern-audiences": [
+          "external"
+        ],
+        "x-examples": [
+          {
+            "name": "Placeholders",
+            "response": {
+              "200": {
+                "body": {
+                  "configurationId": "$CONFIGURATION_ID"
+                }
+              }
+            }
+          }
         ]
       }
     }
@@ -13074,90 +14419,6 @@
             "LastModifiedBy": "",
             "LastModifiedOn": "2022-07-19 06:45:01.292348 +0000 UTC"
           }
-        }
-      },
-      "list_configurations_response_example": {
-        "value": {
-          "configurations": [
-            {
-              "entity_types": [
-                "all"
-              ],
-              "token_type": {
-                "vault_token": [
-                  "ssn",
-                  "name"
-                ],
-                "entity_unq_counter": [
-                  "name_family",
-                  "url"
-                ],
-                "entity_only": [
-                  "date"
-                ],
-                "default": "vault_token"
-              },
-              "transformations": {
-                "shift_dates": {
-                  "min_days": 1,
-                  "max_days": 10,
-                  "entity_types": [
-                    "date"
-                  ]
-                }
-              },
-              "restrict_regex": [
-                "DOB"
-              ],
-              "allow_regex": [
-                "Alice"
-              ],
-              "column_mappings": [
-                {
-                  "entity_types": [
-                    "name_given",
-                    "name_family"
-                  ],
-                  "table_name": "table1",
-                  "column_name": "name"
-                },
-                {
-                  "entity_types": [
-                    "age"
-                  ],
-                  "table_name": "table2",
-                  "column_name": "age"
-                }
-              ],
-              "audio": {
-                "output_processed_audio": true,
-                "bleep_gain": -30,
-                "bleep_frequency": 20,
-                "bleep_start_padding": 0,
-                "bleep_stop_padding": 0,
-                "output_transcription": "diarized_transcription"
-              },
-              "document": {
-                "pdf": {
-                  "density": 100,
-                  "max_resolution": 1000
-                }
-              },
-              "image": {
-                "output_processed_image": true,
-                "output_ocr_text": true,
-                "masking_method": "blur"
-              },
-              "vault_id": "f4b3b3b33b3b3b3b3b3b3b3b3b3b3b3b",
-              "configuration_id": "9030b432-7ae7-4390-8ec1-f0775aeb2951",
-              "BasicAudit": {
-                "CreatedBy": "b3b7f16632d0473492e3c49ab859c9f1",
-                "CreatedOn": "2022-06-09 17:00:19.681177519 +0000 UTC",
-                "LastModifiedBy": "",
-                "LastModifiedOn": "2022-07-19 06:45:01.292348 +0000 UTC"
-              }
-            }
-          ]
         }
       },
       "create_detect_configuration_response_example": {
@@ -13857,421 +15118,6 @@
           "authMode": "NOAUTH"
         }
       },
-      "get_detect_configuration_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/detect_configuration"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "configuration_id": {
-                "type": "string",
-                "description": "Unique identifier for the configuration."
-              },
-              "BasicAudit": {
-                "$ref": "#/components/schemas/v1BasicAudit"
-              }
-            }
-          }
-        ],
-        "example": {
-          "vault_id": "laborum minim eiusmod mollit",
-          "entity_types": [
-            {
-              "0": "a",
-              "1": "l",
-              "2": "l"
-            }
-          ],
-          "token_type": {
-            "default": "entity_unq_counter"
-          },
-          "allow_regex": [
-            "laborum adipisicin",
-            "in ullamco cupidatat minim",
-            "magna irure"
-          ],
-          "restrict_regex": [
-            "",
-            "ad eu deserunt",
-            "deserunt occaecat commodo"
-          ],
-          "transformations": {
-            "shift_dates": {
-              "max_days": 74439063,
-              "min_days": 90801137,
-              "entity_types": [
-                "dob",
-                "date_interval",
-                "date_interval"
-              ]
-            }
-          },
-          "column_mappings": [
-            {
-              "entity_types": [
-                {
-                  "0": "a",
-                  "1": "l",
-                  "2": "l"
-                }
-              ],
-              "table_name": "ex",
-              "column_name": "Duis"
-            },
-            {
-              "entity_types": [
-                {
-                  "0": "a",
-                  "1": "l",
-                  "2": "l"
-                }
-              ],
-              "table_name": "nulla eu",
-              "column_name": "ip"
-            },
-            {
-              "entity_types": [
-                {
-                  "0": "a",
-                  "1": "l",
-                  "2": "l"
-                }
-              ],
-              "table_name": "magna cupidatat",
-              "column_name": "sunt elit non occaecat deserunt"
-            }
-          ],
-          "audio": {
-            "output_processed_audio": false,
-            "output_transcription": "plaintext_transcription",
-            "bleep_gain": -3,
-            "bleep_frequency": 6000,
-            "bleep_start_padding": 0.5,
-            "bleep_stop_padding": 0.2
-          },
-          "document": {
-            "pdf": {
-              "density": 200,
-              "max_resolution": 3000
-            }
-          },
-          "image": {
-            "output_processed_image": false,
-            "output_ocr_text": false,
-            "masking_method": "blur"
-          },
-          "configuration_id": "anim ut deserunt",
-          "BasicAudit": {
-            "CreatedBy": "Lorem eiusmod in fugiat",
-            "LastModifiedBy": "est officia elit magna",
-            "CreatedOn": "occaecat ut Ut mollit",
-            "LastModifiedOn": "nostrud"
-          }
-        }
-      },
-      "list_detect_configurations_response": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "configurations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/get_detect_configuration_response"
-            }
-          }
-        },
-        "example": {
-          "configurations": [
-            {
-              "vault_id": "dolor id",
-              "entity_types": [
-                {
-                  "0": "a",
-                  "1": "l",
-                  "2": "l"
-                }
-              ],
-              "token_type": {
-                "default": "entity_unq_counter"
-              },
-              "allow_regex": [
-                "culpa",
-                "nisi Excepteur qui",
-                "velit"
-              ],
-              "restrict_regex": [
-                "elit nulla fugiat magna aliqua",
-                "eu",
-                "laboris"
-              ],
-              "transformations": {
-                "shift_dates": {
-                  "max_days": -59869139,
-                  "min_days": -53474069,
-                  "entity_types": [
-                    "dob",
-                    "date_interval",
-                    "date"
-                  ]
-                }
-              },
-              "column_mappings": [
-                {
-                  "entity_types": [
-                    {
-                      "0": "a",
-                      "1": "l",
-                      "2": "l"
-                    }
-                  ],
-                  "table_name": "ut do",
-                  "column_name": "minim"
-                },
-                {
-                  "entity_types": [
-                    {
-                      "0": "a",
-                      "1": "l",
-                      "2": "l"
-                    }
-                  ],
-                  "table_name": "Duis non",
-                  "column_name": "culpa ex"
-                },
-                {
-                  "entity_types": [
-                    {
-                      "0": "a",
-                      "1": "l",
-                      "2": "l"
-                    }
-                  ],
-                  "table_name": "eiusmod",
-                  "column_name": "laboris"
-                }
-              ],
-              "audio": {
-                "output_processed_audio": false,
-                "output_transcription": "transcription",
-                "bleep_gain": -3,
-                "bleep_frequency": 6000,
-                "bleep_start_padding": 0.5,
-                "bleep_stop_padding": 0.2
-              },
-              "document": {
-                "pdf": {
-                  "density": 200,
-                  "max_resolution": 3000
-                }
-              },
-              "image": {
-                "output_processed_image": true,
-                "output_ocr_text": false,
-                "masking_method": "blur"
-              },
-              "configuration_id": "ut est",
-              "BasicAudit": {
-                "CreatedBy": "nisi",
-                "LastModifiedBy": "dolor",
-                "CreatedOn": "in esse dolor non",
-                "LastModifiedOn": "ullamco"
-              }
-            },
-            {
-              "vault_id": "elit",
-              "entity_types": [
-                {
-                  "0": "a",
-                  "1": "l",
-                  "2": "l"
-                }
-              ],
-              "token_type": {
-                "default": "entity_unq_counter"
-              },
-              "allow_regex": [
-                "ut nulla laboris velit",
-                "velit deserunt consectetur aliquip esse",
-                "ea aute"
-              ],
-              "restrict_regex": [
-                "occaecat mollit ",
-                "in tempor ut",
-                "in eu Ut non aute"
-              ],
-              "transformations": {
-                "shift_dates": {
-                  "max_days": 29046789,
-                  "min_days": 79849222,
-                  "entity_types": [
-                    "date",
-                    "dob",
-                    "date_interval"
-                  ]
-                }
-              },
-              "column_mappings": [
-                {
-                  "entity_types": [
-                    {
-                      "0": "a",
-                      "1": "l",
-                      "2": "l"
-                    }
-                  ],
-                  "table_name": "fugiat ipsum tempor aliquip",
-                  "column_name": "rep"
-                },
-                {
-                  "entity_types": [
-                    {
-                      "0": "a",
-                      "1": "l",
-                      "2": "l"
-                    }
-                  ],
-                  "table_name": "fugiat mollit",
-                  "column_name": "tempor labore enim in commodo"
-                },
-                {
-                  "entity_types": [
-                    {
-                      "0": "a",
-                      "1": "l",
-                      "2": "l"
-                    }
-                  ],
-                  "table_name": "laborum elit",
-                  "column_name": "culpa proident eu"
-                }
-              ],
-              "audio": {
-                "output_processed_audio": false,
-                "output_transcription": "diarized_transcription",
-                "bleep_gain": -3,
-                "bleep_frequency": 6000,
-                "bleep_start_padding": 0.5,
-                "bleep_stop_padding": 0.2
-              },
-              "document": {
-                "pdf": {
-                  "density": 200,
-                  "max_resolution": 3000
-                }
-              },
-              "image": {
-                "output_processed_image": false,
-                "output_ocr_text": true,
-                "masking_method": "blur"
-              },
-              "configuration_id": "consecte",
-              "BasicAudit": {
-                "CreatedBy": "sint",
-                "LastModifiedBy": "enim reprehenderit sed consectetur",
-                "CreatedOn": "consectetur reprehenderit",
-                "LastModifiedOn": "magna"
-              }
-            },
-            {
-              "vault_id": "et ea venia",
-              "entity_types": [
-                {
-                  "0": "a",
-                  "1": "l",
-                  "2": "l"
-                }
-              ],
-              "token_type": {
-                "default": "entity_unq_counter"
-              },
-              "allow_regex": [
-                "velit aliquip fugiat",
-                "mollit",
-                "nulla commodo"
-              ],
-              "restrict_regex": [
-                "aute Ut e",
-                "eiusmod aliquip quis ",
-                "anim"
-              ],
-              "transformations": {
-                "shift_dates": {
-                  "max_days": -56964530,
-                  "min_days": 27154736,
-                  "entity_types": [
-                    "dob",
-                    "dob",
-                    "date"
-                  ]
-                }
-              },
-              "column_mappings": [
-                {
-                  "entity_types": [
-                    {
-                      "0": "a",
-                      "1": "l",
-                      "2": "l"
-                    }
-                  ],
-                  "table_name": "elit nisi sit",
-                  "column_name": "enim tempor proident"
-                },
-                {
-                  "entity_types": [
-                    {
-                      "0": "a",
-                      "1": "l",
-                      "2": "l"
-                    }
-                  ],
-                  "table_name": "eu",
-                  "column_name": "sunt"
-                },
-                {
-                  "entity_types": [
-                    {
-                      "0": "a",
-                      "1": "l",
-                      "2": "l"
-                    }
-                  ],
-                  "table_name": "eiusmod Ut",
-                  "column_name": "dolor id commodo aliquip elit"
-                }
-              ],
-              "audio": {
-                "output_processed_audio": true,
-                "output_transcription": "medical_diarized_transcription",
-                "bleep_gain": -3,
-                "bleep_frequency": 6000,
-                "bleep_start_padding": 0.5,
-                "bleep_stop_padding": 0.2
-              },
-              "document": {
-                "pdf": {
-                  "density": 200,
-                  "max_resolution": 3000
-                }
-              },
-              "image": {
-                "output_processed_image": true,
-                "output_ocr_text": false,
-                "masking_method": "blackout"
-              },
-              "configuration_id": "dolore dolor reprehenderit et fugiat",
-              "BasicAudit": {
-                "CreatedBy": "velit consequat aute nulla",
-                "LastModifiedBy": "magna conseq",
-                "CreatedOn": "vo",
-                "LastModifiedOn": "velit"
-              }
-            }
-          ]
-        }
-      },
       "error_response": {
         "type": "object",
         "additionalProperties": false,
@@ -14353,481 +15199,6 @@
             ]
           }
         }
-      },
-      "create_detect_configuration_response": {
-        "type": "object",
-        "properties": {
-          "configuration_id": {
-            "type": "string",
-            "description": "Unique identifier for the new configuration."
-          }
-        },
-        "example": {
-          "configuration_id": "aliq"
-        }
-      },
-      "detect_configuration": {
-        "type": "object",
-        "properties": {
-          "vault_id": {
-            "$ref": "#/components/schemas/vault_id"
-          },
-          "entity_types": {
-            "$ref": "#/components/schemas/entity_types"
-          },
-          "token_type": {
-            "$ref": "#/components/schemas/token_type"
-          },
-          "allow_regex": {
-            "$ref": "#/components/schemas/allow_regex"
-          },
-          "restrict_regex": {
-            "$ref": "#/components/schemas/restrict_regex"
-          },
-          "transformations": {
-            "$ref": "#/components/schemas/transformations"
-          },
-          "columns_mappings": {
-            "description": "Mappings between detected entities and columns in a vault.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "entity_types": {
-                  "$ref": "#/components/schemas/entity_types"
-                },
-                "table_name": {
-                  "type": "string"
-                },
-                "column_name": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "audio": {
-            "description": "Audio processing options.",
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "output_processed_audio": {
-                "type": "boolean",
-                "description": "If `true`, includes processed audio file in the response."
-              },
-              "output_transcription": {
-                "type": "string",
-                "description": "Type of transcription to output.",
-                "enum": [
-                  "diarized_transcription",
-                  "medical_diarized_transcription",
-                  "medical_transcription",
-                  "plaintext_transcription",
-                  "transcription"
-                ]
-              },
-              "bleep_gain": {
-                "type": "number",
-                "description": "Relative loudness of the bleep in dB. Positive values increase its loudness, and negative values decrease it.",
-                "default": -3,
-                "minimum": -60,
-                "maximum": 0
-              },
-              "bleep_frequency": {
-                "type": "number",
-                "description": "The pitch of the bleep sound, in Hz. The higher the number, the higher the pitch.",
-                "default": 6000,
-                "minimum": 20,
-                "maximum": 20000
-              },
-              "bleep_start_padding": {
-                "type": "number",
-                "description": "Padding added to the beginning of a bleep, in seconds.",
-                "default": 0.5,
-                "minimum": 0,
-                "maximum": 20
-              },
-              "bleep_stop_padding": {
-                "type": "number",
-                "description": "Padding added to the end of a bleep, in seconds.",
-                "default": 0.2,
-                "minimum": 0,
-                "maximum": 20
-              }
-            }
-          },
-          "document": {
-            "description": "Document processing options.",
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "pdf": {
-                "description": "PDF processing options.",
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "density": {
-                    "type": "integer",
-                    "description": "Pixel density at which to process the PDF file.",
-                    "default": 200,
-                    "minimum": 0,
-                    "maximum": 1000
-                  },
-                  "max_resolution": {
-                    "type": "integer",
-                    "description": "Max resolution at which to process the PDF file.",
-                    "default": 3000,
-                    "minimum": 72,
-                    "maximum": 3000
-                  }
-                }
-              }
-            }
-          },
-          "image": {
-            "description": "Image processing options.",
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "output_processed_image": {
-                "type": "boolean",
-                "description": "If `true`, includes processed image in the output."
-              },
-              "output_ocr_text": {
-                "type": "boolean",
-                "description": "If `true`, includes OCR text output in the response."
-              },
-              "masking_method": {
-                "type": "string",
-                "description": "Method to mask the entities in the image.",
-                "enum": [
-                  "blackout",
-                  "blur"
-                ]
-              }
-            }
-          },
-          "vault_file_mappings": {
-            "description": "Mappings for source and de-identified file columns in a vault.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "source_file_location": {
-                  "description": "Source file table and column.",
-                  "type": "object",
-                  "properties": {
-                    "table_name": {
-                      "description": "Name of the table.",
-                      "type": "string"
-                    },
-                    "column_name": {
-                      "description": "Name of the column.",
-                      "type": "string"
-                    }
-                  }
-                },
-                "deidentified_file_location": {
-                  "description": "De-identified file table and column.",
-                  "type": "object",
-                  "properties": {
-                    "table_name": {
-                      "description": "Name of the table.",
-                      "type": "string"
-                    },
-                    "column_name": {
-                      "description": "Name of the column.",
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "skip_entities": {
-            "type": "boolean",
-            "description": "If `true`, excludes entity list from the output.",
-            "default": false
-          }
-        },
-        "example": {
-          "vault_id": "ullamco laboris consectetur",
-          "entity_types": [
-            "all"
-          ],
-          "token_type": {
-            "default": "entity_unq_counter"
-          },
-          "allow_regex": [
-            "labore",
-            "quis qui et veniam commodo",
-            "dolore sint do"
-          ],
-          "restrict_regex": [
-            "ipsum",
-            "aute in voluptate ullamco",
-            "magna dolor"
-          ],
-          "transformations": {
-            "shift_dates": {
-              "max_days": 50000646,
-              "min_days": -56423996,
-              "entity_types": [
-                "date",
-                "dob",
-                "date"
-              ]
-            }
-          },
-          "column_mappings": [
-            {
-              "entity_types": [
-                "all"
-              ],
-              "table_name": "et culpa",
-              "column_name": "laborum"
-            },
-            {
-              "entity_types": [
-                "all"
-              ],
-              "table_name": "ut tempor nulla dolore proident",
-              "column_name": "minim"
-            },
-            {
-              "entity_types": [
-                "all"
-              ],
-              "table_name": "deserunt tempor commodo sit",
-              "column_name": "sed"
-            }
-          ],
-          "audio": {
-            "output_processed_audio": true,
-            "output_transcription": "diarized_transcription",
-            "bleep_gain": -3,
-            "bleep_frequency": 6000,
-            "bleep_start_padding": 0.5,
-            "bleep_stop_padding": 0.2
-          },
-          "document": {
-            "pdf": {
-              "density": 200,
-              "max_resolution": 3000
-            }
-          },
-          "image": {
-            "output_processed_image": false,
-            "output_ocr_text": true,
-            "masking_method": "blur"
-          }
-        }
-      },
-      "transformations": {
-        "type": "object",
-        "description": "Transformations to apply to the detected entities.",
-        "properties": {
-          "shift_dates": {
-            "type": "object",
-            "description": "Shift dates by a specified number of days.",
-            "properties": {
-              "max_days": {
-                "type": "integer",
-                "description": "Maximum number of days to shift the date by."
-              },
-              "min_days": {
-                "type": "integer",
-                "description": "Minimum number of days to shift the date by."
-              },
-              "entity_types": {
-                "type": "array",
-                "description": "Entity types to shift dates for.",
-                "maxItems": 3,
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "date",
-                    "date_interval",
-                    "dob"
-                  ]
-                }
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "additionalProperties": false,
-        "example": {
-          "shift_dates": {
-            "max_days": -84551757,
-            "min_days": 54999432,
-            "entity_types": [
-              "dob",
-              "date",
-              "dob"
-            ]
-          }
-        }
-      },
-      "allow_regex": {
-        "type": "array",
-        "description": "Regular expressions to display in plaintext. Expressions must match the entirety of a detected entity, not just a substring, for the entity to display in plaintext. Expressions don't match across entity boundaries. If a string or entity matches both `allow_regex` and `restrict_regex`, the entity is displayed in plaintext.",
-        "items": {
-          "type": "string"
-        },
-        "example": [
-          "proident aute sunt",
-          "ea",
-          "ea elit tempor non v"
-        ]
-      },
-      "restrict_regex": {
-        "type": "array",
-        "description": "Regular expressions to replace with '[RESTRICTED]'. Expressions must match the entirety of a detected entity, not just a substring, for the entity to be restricted. Expressions don't match across entity boundaries. If a string or entity matches both `allow_regex` and `restrict_regex`, the entity is displayed in plaintext.",
-        "items": {
-          "type": "string"
-        },
-        "example": [
-          "incididunt Lorem sint dolor",
-          "sed adipisici",
-          "non ad"
-        ]
-      },
-      "token_type": {
-        "type": "object",
-        "description": "Mapping of tokens to generation for detected entities. Can't be specified together with `token_type`.",
-        "default": {
-          "default": "entity_unq_counter"
-        },
-        "additionalProperties": false,
-        "properties": {
-          "default": {
-            "type": "string",
-            "enum": [
-              "entity_only",
-              "entity_unq_counter",
-              "vault_token"
-            ],
-            "default": "entity_unq_counter"
-          },
-          "vault_token": {
-            "type": "array",
-            "description": "Entity types to replace with vault tokens.",
-            "maxItems": 63,
-            "items": {
-              "$ref": "#/components/schemas/entity_type"
-            }
-          },
-          "entity_unq_counter": {
-            "type": "array",
-            "description": "Entity types to replace with entity tokens with unique counters.",
-            "maxItems": 63,
-            "items": {
-              "$ref": "#/components/schemas/entity_type"
-            }
-          },
-          "entity_only": {
-            "type": "array",
-            "description": "Entity types to replace with entity tokens.",
-            "maxItems": 63,
-            "items": {
-              "$ref": "#/components/schemas/entity_type"
-            }
-          }
-        },
-        "example": {
-          "default": "entity_unq_counter"
-        }
-      },
-      "entity_types": {
-        "type": "array",
-        "description": "Entities to detect and de-identify.",
-        "items": {
-          "$ref": "#/components/schemas/entity_type"
-        },
-        "maxItems": 63,
-        "default": [
-          "all"
-        ],
-        "example": [
-          "all"
-        ]
-      },
-      "entity_type": {
-        "description": "Kinds of entities to de-identify. For details on specific entity types, how they're processed, and language support, see [Entity types and languages](/detect-entity-types).",
-        "enum": [
-          "account_number",
-          "age",
-          "all",
-          "bank_account",
-          "blood_type",
-          "condition",
-          "corporate_action",
-          "credit_card",
-          "credit_card_expiration",
-          "cvv",
-          "date",
-          "date_interval",
-          "dob",
-          "dose",
-          "driver_license",
-          "drug",
-          "duration",
-          "email_address",
-          "event",
-          "filename",
-          "financial_metric",
-          "gender_sexuality",
-          "healthcare_number",
-          "injury",
-          "ip_address",
-          "language",
-          "location",
-          "location_address",
-          "location_address_street",
-          "location_city",
-          "location_coordinate",
-          "location_country",
-          "location_state",
-          "location_zip",
-          "marital_status",
-          "medical_code",
-          "medical_process",
-          "money",
-          "name",
-          "name_family",
-          "name_given",
-          "name_medical_professional",
-          "numerical_pii",
-          "occupation",
-          "organization",
-          "organization_medical_facility",
-          "origin",
-          "passport_number",
-          "password",
-          "phone_number",
-          "physical_attribute",
-          "political_affiliation",
-          "product",
-          "religion",
-          "routing_number",
-          "ssn",
-          "statistics",
-          "time",
-          "trend",
-          "url",
-          "username",
-          "vehicle_id",
-          "zodiac_sign"
-        ],
-        "type": "string",
-        "example": "all"
-      },
-      "vault_id": {
-        "type": "string",
-        "description": "ID of a vault you have Vault Owner permissions for.",
-        "maxLength": 36,
-        "example": "cupidatat culpa"
       },
       "AccountAccountType": {
         "default": "TYPE_NONE",
@@ -31381,160 +31752,6 @@
         },
         "type": "object"
       },
-      "v1CreateSTSConfigRequest": {
-        "properties": {
-          "name": {
-            "title": "Name of the config",
-            "type": "string"
-          },
-          "description": {
-            "title": "Description of the Vault",
-            "type": "string"
-          },
-          "issuer": {
-            "title": "Issuer of the public keys",
-            "type": "string"
-          },
-          "publicKeyJWKURI": {
-            "description": "Public key as JWK endpoint",
-            "title": "Public Key",
-            "type": "string"
-          },
-          "contextClaims": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "serviceAccountIDs": {
-            "description": "list of service account IDs;",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "accountID": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "issuer"
-        ],
-        "type": "object"
-      },
-      "v1CreateSTSConfigResponse": {
-        "properties": {
-          "ID": {
-            "description": "Created STS Config ID",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "v1ListSTSConfigResponse": {
-        "properties": {
-          "stsConfigs": {
-            "description": "Retrieved STS Configs",
-            "items": {
-              "$ref": "#/components/schemas/v1STSConfig"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
-      "v1STSConfig": {
-        "properties": {
-          "ID": {
-            "type": "string"
-          },
-          "name": {
-            "title": "Name of the config",
-            "type": "string"
-          },
-          "description": {
-            "title": "Description of the config",
-            "type": "string"
-          },
-          "issuer": {
-            "title": "Issuer of the public keys",
-            "type": "string"
-          },
-          "publicKeyJWKURI": {
-            "description": "Public key as JWK endpoint",
-            "title": "Public Key",
-            "type": "string"
-          },
-          "serviceAccountIDs": {
-            "description": "list of service account IDs;",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "contextClaims": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "accountID": {
-            "type": "string"
-          },
-          "namespace": {
-            "readOnly": true,
-            "type": "string"
-          },
-          "BasicAudit": {
-            "$ref": "#/components/schemas/v1BasicAudit"
-          }
-        },
-        "type": "object"
-      },
-      "TokenExchangeServiceUpdateSTSConfigBody": {
-        "properties": {
-          "name": {
-            "title": "Name of the config",
-            "type": "string"
-          },
-          "description": {
-            "title": "Description of the Vault",
-            "type": "string"
-          },
-          "issuer": {
-            "title": "Issuer of the public keys",
-            "type": "string"
-          },
-          "publicKeyJWKURI": {
-            "description": "Public keys as JWK endpoint",
-            "title": "Public Key",
-            "type": "string"
-          },
-          "contextClaims": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "serviceAccountIDs": {
-            "description": "list of service account IDs;",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
-      "v1DeleteSTSConfigResponse": {
-        "properties": {
-          "ID": {
-            "description": "ID of deleted STS config",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
       "BaseDataType": {
         "type": "object",
         "properties": {
@@ -31596,7 +31813,8 @@
         "description": "Simple audit metadata.",
         "x-visibility": [
           "external"
-        ]
+        ],
+        "readOnly": true
       },
       "Contact": {
         "type": "object",
@@ -31931,7 +32149,7 @@
                 "$ref": "#/components/schemas/FTPServer_PlainTextCredentials"
               }
             ],
-            "description": "Plaintext credentials.<br /><br />One of `plainText`, `encrypted`, or `skyflowHosted` must be specified."
+            "description": "Plaintext credentials.<br /><br />One of `plainText` or `encrypted` must be specified."
           },
           "encrypted": {
             "allOf": [
@@ -31939,11 +32157,11 @@
                 "$ref": "#/components/schemas/FTPServer_EncryptedCredentials"
               }
             ],
-            "description": "Encrypted credentials.<br /><br />One of `plainText`, `encrypted`, or `skyflowHosted` must be specified."
+            "description": "Encrypted credentials.<br /><br />One of `plainText` or `encrypted` must be specified."
           },
           "skyflowHosted": {
             "type": "boolean",
-            "description": "If `true`, Skyflow hosts the server.<br /><br />One of `plainText`, `encrypted`, or `skyflowHosted` must be specified."
+            "description": "Skyflow-hosted SFTP is no longer supported."
           }
         },
         "description": "An FTP server data store. Can't be specified together with an S3 bucket.",
@@ -32665,9 +32883,58 @@
           },
           "serviceAccountInfo": {
             "$ref": "#/components/schemas/ServiceAccountInfo"
+          },
+          "ID": {
+            "type": "string",
+            "description": "ID of the member."
+          },
+          "type": {
+            "enum": [
+              "NONE",
+              "USER",
+              "GROUP",
+              "SERVICE_ACCOUNT",
+              "SQL_SERVICE_ACCOUNT"
+            ],
+            "type": "string",
+            "format": "enum"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the member."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email address of the member."
+          },
+          "status": {
+            "enum": [
+              "NONE",
+              "CREATED",
+              "PENDING",
+              "ACTIVE",
+              "INACTIVE",
+              "ARCHIVED",
+              "DELETED",
+              "CREATION_IN_PROGRESS",
+              "DELETION_IN_PROGRESS",
+              "FAILED",
+              "RUNNING",
+              "SUCCEEDED",
+              "DELETION_FAILED"
+            ],
+            "type": "string",
+            "description": "Status of the member.",
+            "format": "enum"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
           }
         },
-        "description": "Member details. *Members* are actors within an account. See `type`."
+        "description": "Member details. *Members* are actors within an account. See `type`.",
+        "x-visibility": [
+          "external"
+        ]
       },
       "ObjectVault": {
         "type": "object",
@@ -33049,16 +33316,16 @@
               "CSV",
               "JSON",
               "METRO2",
-              "AUDIO",
               "TEXT",
               "ACH",
               "FIXED_WIDTH",
               "TSV",
               "PSV",
-              "PARQUET"
+              "PARQUET",
+              "ANY"
             ],
             "type": "string",
-            "description": "Format of the data for input files.<br /><br />For all actions except `DEIDENTIFY`, `source.dataFormat` and `destination.dataFormat` must match.<br /><br />When `action` is `DEIDENTIFY`,<ul><li>`AUDIO` and `TEXT` are valid values.</li><li>If `source.dataFormat` is `AUDIO`, `destination.dataFormat` may be `AUDIO` or `TEXT`.</li><li>If `source.dataFormat` is `TEXT`, `destination.dataFormat` must be `TEXT`.</li></ul>",
+            "description": "Format of the data for input files.<br /><br />For all actions, `source.dataFormat` and `destination.dataFormat` must match.",
             "format": "enum"
           },
           "fixedWidthFormat": {
@@ -33127,16 +33394,16 @@
               "CSV",
               "JSON",
               "METRO2",
-              "AUDIO",
               "TEXT",
               "ACH",
               "FIXED_WIDTH",
               "TSV",
               "PSV",
-              "PARQUET"
+              "PARQUET",
+              "ANY"
             ],
             "type": "string",
-            "description": "Format of the data for output files.<br /><br />For all actions except `DEIDENTIFY`, `source.dataFormat` and `destination.dataFormat` must match.<br /><br />When `action` is `DEIDENTIFY`,<ul><li>`AUDIO` and `TEXT` are valid values.</li><li>If `source.dataFormat` is `AUDIO`, `destination.dataFormat` may be `AUDIO` or `TEXT`.</li><li>If `source.dataFormat` is `TEXT`, `destination.dataFormat` must be `TEXT`.</li></ul>",
+            "description": "Format of the data for output files.<br /><br />For all actions, `source.dataFormat` and `destination.dataFormat` must match.",
             "format": "enum"
           },
           "fileNameRegexes": {
@@ -33439,16 +33706,16 @@
               "CSV",
               "JSON",
               "METRO2",
-              "AUDIO",
               "TEXT",
               "ACH",
               "FIXED_WIDTH",
               "TSV",
               "PSV",
-              "PARQUET"
+              "PARQUET",
+              "ANY"
             ],
             "type": "string",
-            "description": "Format of the data for input files.<br /><br />For all actions except `DEIDENTIFY`, `source.dataFormat` and `destination.dataFormat` must match.<br /><br />When `action` is `DEIDENTIFY`,<ul><li>`AUDIO` and `TEXT` are valid values.</li><li>If `source.dataFormat` is `AUDIO`, `destination.dataFormat` may be `AUDIO` or `TEXT`.</li><li>If `source.dataFormat` is `TEXT`, `destination.dataFormat` must be `TEXT`.</li></ul>",
+            "description": "Format of the data for input files.<br /><br />For all actions, `source.dataFormat` and `destination.dataFormat` must match.",
             "format": "enum"
           },
           "fixedWidthFormat": {
@@ -33517,16 +33784,16 @@
               "CSV",
               "JSON",
               "METRO2",
-              "AUDIO",
               "TEXT",
               "ACH",
               "FIXED_WIDTH",
               "TSV",
               "PSV",
-              "PARQUET"
+              "PARQUET",
+              "ANY"
             ],
             "type": "string",
-            "description": "Format of the data for output files.<br /><br />For all actions except `DEIDENTIFY`, `source.dataFormat` and `destination.dataFormat` must match.<br /><br />When `action` is `DEIDENTIFY`,<ul><li>`AUDIO` and `TEXT` are valid values.</li><li>If `source.dataFormat` is `AUDIO`, `destination.dataFormat` may be `AUDIO` or `TEXT`.</li><li>If `source.dataFormat` is `TEXT`, `destination.dataFormat` must be `TEXT`.</li></ul>",
+            "description": "Format of the data for output files.<br /><br />For all actions, `source.dataFormat` and `destination.dataFormat` must match.",
             "format": "enum"
           },
           "fileNameRegexes": {
@@ -33583,16 +33850,16 @@
               "CSV",
               "JSON",
               "METRO2",
-              "AUDIO",
               "TEXT",
               "ACH",
               "FIXED_WIDTH",
               "TSV",
               "PSV",
-              "PARQUET"
+              "PARQUET",
+              "ANY"
             ],
             "type": "string",
-            "description": "Format of the data for input files.<br /><br />For all actions except `DEIDENTIFY`, `source.dataFormat` and `destination.dataFormat` must match.<br /><br />When `action` is `DEIDENTIFY`,<ul><li>`AUDIO` and `TEXT` are valid values.</li><li>If `source.dataFormat` is `AUDIO`, `destination.dataFormat` may be `AUDIO` or `TEXT`.</li><li>If `source.dataFormat` is `TEXT`, `destination.dataFormat` must be `TEXT`.</li></ul>",
+            "description": "Format of the data for input files.<br /><br />For all actions, `source.dataFormat` and `destination.dataFormat` must match.",
             "format": "enum"
           },
           "fixedWidthFormat": {
@@ -33661,16 +33928,16 @@
               "CSV",
               "JSON",
               "METRO2",
-              "AUDIO",
               "TEXT",
               "ACH",
               "FIXED_WIDTH",
               "TSV",
               "PSV",
-              "PARQUET"
+              "PARQUET",
+              "ANY"
             ],
             "type": "string",
-            "description": "Format of the data for output files.<br /><br />For all actions except `DEIDENTIFY`, `source.dataFormat` and `destination.dataFormat` must match.<br /><br />When `action` is `DEIDENTIFY`,<ul><li>`AUDIO` and `TEXT` are valid values.</li><li>If `source.dataFormat` is `AUDIO`, `destination.dataFormat` may be `AUDIO` or `TEXT`.</li><li>If `source.dataFormat` is `TEXT`, `destination.dataFormat` must be `TEXT`.</li></ul>",
+            "description": "Format of the data for output files.<br /><br />For all actions, `source.dataFormat` and `destination.dataFormat` must match.",
             "format": "enum"
           },
           "fileNameRegexes": {
@@ -33786,6 +34053,14 @@
               }
             ],
             "description": "Secret used for oAuth 1.0a."
+          },
+          "forwardProxySecret": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForwardProxySecret"
+              }
+            ],
+            "description": "Upstream egress proxy credentials for a FORWARD_PROXY connection. Values are redacted on read,\n like the other secrets here."
           }
         },
         "x-visibility": [
@@ -33830,11 +34105,11 @@
         "properties": {
           "publicKeyMLE": {
             "type": "string",
-            "description": "Public key."
+            "description": "Public key. PEM text, a JWK, or the base64-encoded contents of a PEM, DER, or JWK file."
           },
           "privateKeyMLE": {
             "type": "string",
-            "description": "Private key."
+            "description": "Private key. PEM text, a JWK, or the base64-encoded contents of a PEM, DER, or JWK file."
           },
           "keyID": {
             "type": "string",
@@ -33851,19 +34126,19 @@
         "properties": {
           "encPublicKey": {
             "type": "string",
-            "description": "Public key for encrypting messages."
+            "description": "Public key for encrypting messages. PEM text, a JWK, or the base64-encoded contents of a PEM, DER, or JWK file."
           },
           "encPrivateKey": {
             "type": "string",
-            "description": "Private key for encrypting messages."
+            "description": "Private key for encrypting messages. PEM text, a JWK, or the base64-encoded contents of a PEM, DER, or JWK file."
           },
           "signPublicKey": {
             "type": "string",
-            "description": "Public key for signing messages."
+            "description": "Public key for signing messages. PEM text, a JWK, or the base64-encoded contents of a PEM, DER, or JWK file."
           },
           "signPrivateKey": {
             "type": "string",
-            "description": "Private key for signing messages."
+            "description": "Private key for signing messages. PEM text, a JWK, or the base64-encoded contents of a PEM, DER, or JWK file."
           },
           "encSymmetricKey": {
             "type": "string",
@@ -33888,7 +34163,7 @@
           },
           "consumerSecret": {
             "type": "string",
-            "description": "Private key."
+            "description": "Private key. PEM text or the base64-encoded contents of a PEM or DER key file."
           }
         },
         "description": "OAuth1.0a secrets  for the connection.",
@@ -33956,11 +34231,11 @@
           },
           "publicKey": {
             "type": "string",
-            "description": "Public key for MTLS authentication."
+            "description": "Public key (client certificate) for MTLS authentication. PEM text or the base64-encoded contents of a PEM or DER certificate file."
           },
           "privateKey": {
             "type": "string",
-            "description": "Private key for MTLS authentication."
+            "description": "Private key for MTLS authentication. PEM text or the base64-encoded contents of a PEM or DER key file."
           }
         },
         "description": "Shared key and MTLS secrets for the connection.",
@@ -34005,7 +34280,7 @@
         "properties": {
           "keyStore": {
             "type": "string",
-            "description": "Keystore for the PFX file that contains the private key and public keychain."
+            "description": "Base64-encoded keystore file: a PFX (PKCS#12) file with the private key and public keychain, or a PEM private key."
           },
           "binarySecurityToken": {
             "type": "string",
@@ -34085,6 +34360,14 @@
               }
             ],
             "description": "Secret used for oAuth 1.0a."
+          },
+          "forwardProxySecret": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForwardProxySecret"
+              }
+            ],
+            "description": "Upstream egress proxy credentials for a FORWARD_PROXY connection. Both username and password must\n be provided together, like the other paired secrets here."
           }
         },
         "x-visibility": [
@@ -35065,9 +35348,41 @@
         "properties": {
           "BasicAudit": {
             "$ref": "#/components/schemas/BasicAudit"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the service account."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Display name of the service account that appears in user interfaces."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the service account."
+          },
+          "ID": {
+            "type": "string",
+            "description": "ID of the service account."
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Namespace of the service account."
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "INACTIVE"
+            ],
+            "type": "string",
+            "description": "Status of the service account.",
+            "format": "enum"
           }
         },
-        "description": "Service account details."
+        "description": "Service account details.",
+        "x-visibility": [
+          "external"
+        ]
       },
       "ServiceAccountInfo": {
         "type": "object",
@@ -35433,6 +35748,1753 @@
             "format": "enum"
           }
         },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "Audio": {
+        "type": "object",
+        "properties": {
+          "output_processed_audio": {
+            "type": "boolean",
+            "description": "If true, includes processed audio file in the response."
+          },
+          "bleep_start_padding": {
+            "type": "number",
+            "description": "Padding added to the beginning of a bleep, in seconds.",
+            "format": "float",
+            "maximum": 20,
+            "default": 0.5
+          },
+          "bleep_stop_padding": {
+            "type": "number",
+            "description": "Padding added to the end of a bleep, in seconds.",
+            "format": "float",
+            "maximum": 20,
+            "default": 0.2
+          },
+          "bleep_frequency": {
+            "type": "integer",
+            "description": "Frequency of the sine wave used for the bleep sound in an audio segment.",
+            "format": "int32",
+            "maximum": 20000,
+            "minimum": 20,
+            "default": 600
+          },
+          "bleep_gain": {
+            "type": "integer",
+            "description": "Controls the relative loudness of the bleep. Positive values increase loudness; negative values decrease it.",
+            "format": "int32",
+            "minimum": -60,
+            "default": -3
+          },
+          "output_transcription": {
+            "enum": [
+              "transcription",
+              "medical_transcription",
+              "diarized_transcription",
+              "medical_diarized_transcription"
+            ],
+            "type": "string",
+            "description": "Type of transcription output to include in the response.",
+            "format": "enum"
+          }
+        },
+        "description": "Advanced audio options to apply.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "CreateDetectConfigResponse": {
+        "type": "object",
+        "properties": {
+          "configuration_id": {
+            "type": "string"
+          }
+        }
+      },
+      "DeleteDetectConfigResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "DetectConfig": {
+        "required": [
+          "vault_id"
+        ],
+        "type": "object",
+        "properties": {
+          "ID": {
+            "readOnly": true,
+            "type": "string",
+            "description": "ID of the configuration."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the configuration."
+          },
+          "namespace": {
+            "readOnly": true,
+            "type": "string",
+            "description": "Namespace of the configuration."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the configuration."
+          },
+          "BasicAudit": {
+            "$ref": "#/components/schemas/BasicAudit"
+          },
+          "entity_types": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum"
+            },
+            "description": "Entities to detect and de-identify."
+          },
+          "token_type": {
+            "$ref": "#/components/schemas/TokenTypeMapping"
+          },
+          "transformations": {
+            "$ref": "#/components/schemas/Transformations"
+          },
+          "allow_regex": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Regular expressions to display in plaintext. Expressions do not match across entity boundaries."
+          },
+          "restrict_regex": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Regular expressions to always redact. Matching strings are replaced with 'RESTRICTED'. <b>Note</b>: Vault tokens are currently not supported."
+          },
+          "columns_mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityToColumnsMapping"
+            },
+            "description": "Column mappings for different entities."
+          },
+          "audio": {
+            "$ref": "#/components/schemas/Audio"
+          },
+          "vault_id": {
+            "type": "string",
+            "description": "ID of the vault."
+          },
+          "document": {
+            "$ref": "#/components/schemas/Document"
+          },
+          "image": {
+            "$ref": "#/components/schemas/Image"
+          },
+          "vault_file_mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VaultFileMapping"
+            },
+            "description": "Mappings for source and de-identified vault file locations."
+          },
+          "skip_entities": {
+            "type": "boolean",
+            "description": "If true, excludes entity list in the output."
+          },
+          "skip_object_entity_types": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "all",
+                "face",
+                "license_plate",
+                "logo",
+                "signature"
+              ],
+              "type": "string",
+              "format": "enum"
+            },
+            "description": "Object entity selectors to disable specific entity types."
+          }
+        },
+        "description": "Configuration for detecting and de-identifying entities.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "Document": {
+        "type": "object",
+        "properties": {
+          "pdf": {
+            "$ref": "#/components/schemas/PdfOptions"
+          }
+        },
+        "description": "Advanced document options to apply.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "EntityToColumnsMapping": {
+        "type": "object",
+        "properties": {
+          "entity_types": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum"
+            },
+            "description": "Entities to detect and de-identify."
+          },
+          "table_name": {
+            "type": "string",
+            "description": "Table name where the entity is stored."
+          },
+          "column_name": {
+            "type": "string",
+            "description": "Column name where the entity is stored."
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "GetAllDetectConfigResponse": {
+        "type": "object",
+        "properties": {
+          "configurations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DetectConfig"
+            },
+            "description": "List of detect configurations."
+          }
+        }
+      },
+      "GetDetectConfigResponse": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/DetectConfig"
+          }
+        }
+      },
+      "Image": {
+        "type": "object",
+        "properties": {
+          "output_processed_image": {
+            "type": "boolean",
+            "description": "If true, includes processed image in the output."
+          },
+          "output_ocr_text": {
+            "type": "boolean",
+            "description": "If true, includes text detected by OCR in the response."
+          },
+          "masking_method": {
+            "enum": [
+              "none",
+              "blur",
+              "blackbox"
+            ],
+            "type": "string",
+            "description": "Method to mask detected entities in the image.",
+            "format": "enum"
+          }
+        },
+        "description": "Advanced image options to apply.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "PdfOptions": {
+        "type": "object",
+        "properties": {
+          "density": {
+            "type": "integer",
+            "description": "DPI of the PDF file.",
+            "format": "int32",
+            "maximum": 1000,
+            "default": 200
+          },
+          "max_resolution": {
+            "type": "integer",
+            "description": "Maximum resolution of the PDF file.",
+            "format": "int32",
+            "maximum": 3000,
+            "minimum": 72,
+            "default": 3000
+          }
+        },
+        "description": "Options for PDF de-identification.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "ShiftDates": {
+        "type": "object",
+        "properties": {
+          "min_days": {
+            "type": "integer",
+            "description": "Minimum number of days to shift the date by.",
+            "format": "int32"
+          },
+          "max_days": {
+            "type": "integer",
+            "description": "Maximum number of days to shift the date by.",
+            "format": "int32"
+          },
+          "entity_types": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "date",
+                "date_interval",
+                "dob"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 3
+            },
+            "description": "Entity types to shift dates for."
+          }
+        },
+        "description": "Shift dates by a specified number of days.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "TokenTypeMapping": {
+        "type": "object",
+        "properties": {
+          "vault_token": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with vault tokens."
+          },
+          "entity_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with entity tokens."
+          },
+          "entity_unq_counter": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with entity tokens with unique counters."
+          },
+          "default": {
+            "enum": [
+              "entity_unq_counter",
+              "entity_only",
+              "vault_token",
+              "mask"
+            ],
+            "type": "string",
+            "description": "Default token type to generate for detected entities.",
+            "format": "enum"
+          },
+          "mask": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with a fixed mask character, preserving the original length (e.g., `####`)."
+          }
+        },
+        "description": "Mapping of token types to detected entities.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "Transformations": {
+        "type": "object",
+        "properties": {
+          "shift_dates": {
+            "$ref": "#/components/schemas/ShiftDates"
+          }
+        },
+        "description": "Transformations to apply to detected entities.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "UpdateDetectConfigResponse": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/DetectConfig"
+          }
+        }
+      },
+      "VaultFileMapping": {
+        "type": "object",
+        "properties": {
+          "source_file_location": {
+            "$ref": "#/components/schemas/VaultFileTableColumn"
+          },
+          "deidentified_file_location": {
+            "$ref": "#/components/schemas/VaultFileTableColumn"
+          }
+        },
+        "description": "Mapping from source to deidentified vault file locations",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "VaultFileTableColumn": {
+        "type": "object",
+        "properties": {
+          "table_name": {
+            "type": "string",
+            "description": "Table name."
+          },
+          "column_name": {
+            "type": "string",
+            "description": "Column name."
+          }
+        },
+        "description": "Column location descriptor for vault file mappings",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "AudioV2": {
+        "type": "object",
+        "properties": {
+          "outputProcessedAudio": {
+            "type": "boolean",
+            "default": true,
+            "description": "If `true`, includes processed audio file in the response. Can't be used together with `outputTranscription`."
+          },
+          "outputTranscription": {
+            "enum": [
+              "NONE",
+              "TRANSCRIPTION",
+              "MEDICAL_TRANSCRIPTION",
+              "DIARIZED_TRANSCRIPTION",
+              "MEDICAL_DIARIZED_TRANSCRIPTION"
+            ],
+            "type": "string",
+            "default": "NONE",
+            "description": "Type of transcription to include in the response. `TRANSCRIPTION`: standard transcript of the audio. `MEDICAL_TRANSCRIPTION`: transcript focused on medical content and terminology. `DIARIZED_TRANSCRIPTION`: speaker-separated transcript that labels each speaker's dialogue. `MEDICAL_DIARIZED_TRANSCRIPTION`: speaker-separated transcript focused on medical content and terminology. `NONE`: no transcription is included. Can't be used together with `outputProcessedAudio`.",
+            "format": "enum"
+          },
+          "bleep": {
+            "$ref": "#/components/schemas/AudioV2_Bleep"
+          }
+        },
+        "description": "Audio detection and deidentification configuration.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "AudioV2_Bleep": {
+        "type": "object",
+        "properties": {
+          "startPadding": {
+            "maximum": 20,
+            "type": "number",
+            "default": 0.5,
+            "description": "Padding added to the beginning of a bleep, in seconds. Range: 0–20. Defaults to 0.5.",
+            "format": "float"
+          },
+          "stopPadding": {
+            "maximum": 20,
+            "type": "number",
+            "default": 0.2,
+            "description": "Padding added to the end of a bleep, in seconds. Range: 0–20. Defaults to 0.2.",
+            "format": "float"
+          },
+          "frequency": {
+            "maximum": 20000,
+            "minimum": 20,
+            "type": "integer",
+            "default": 600,
+            "description": "Frequency of the sine wave used for the bleep sound, in Hz.",
+            "format": "int32"
+          },
+          "gain": {
+            "minimum": -60,
+            "type": "integer",
+            "default": -3,
+            "description": "Relative loudness of the bleep. Positive values increase loudness and negative values decrease it.",
+            "format": "int32"
+          }
+        },
+        "description": "Configuration for the bleep sound used to mask detected entities in audio.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "CreateDetectConfigResponseV2": {
+        "type": "object",
+        "properties": {
+          "configurationId": {
+            "type": "string",
+            "description": "Detect Configuration ID."
+          }
+        },
+        "description": "Response containing the ID of the newly created v2 detect configuration."
+      },
+      "DeleteDetectConfigResponseV2": {
+        "type": "object",
+        "properties": {
+          "configurationId": {
+            "type": "string",
+            "description": "Detect Configuration ID."
+          }
+        },
+        "description": "Empty response for a successful delete operation."
+      },
+      "Detect": {
+        "type": "object",
+        "properties": {
+          "entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Detect_Entity"
+            },
+            "description": "Entities and their deidentification settings."
+          },
+          "objectEntities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Detect_ObjectEntity"
+            },
+            "description": "Object entities and their deidentification settings."
+          },
+          "restrict": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Settings for restricting detected entities. A detected entity is replaced with '[RESTRICTED]' only when a `restrict` pattern matches the entity's full value. If a pattern matches only a substring of the detected entity, the pattern is ignored and the entity is processed according to the configured tokenization and transformation settings. Patterns don't match across entity boundaries. If an entity matches both a `skip` and a `restrict` pattern, `skip` takes precedence and the entity is displayed in plaintext. <b>Note</b>: Vault tokens are currently not supported."
+          },
+          "skip": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Settings for bypassing deidentification on detected entities. A detected entity is displayed in plaintext when a `skip` pattern matches either the entity's full value or any substring of it. Patterns don't match across entity boundaries. If an entity matches both a `skip` and a `restrict` pattern, `skip` takes precedence and the entity is displayed in plaintext."
+          },
+          "customTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Detect_CustomTypes"
+            },
+            "description": "Custom entity type definitions."
+          },
+          "returnEntities": {
+            "enum": [
+              "EXCLUDE_SENSITIVE_DATA",
+              "ALL",
+              "NONE"
+            ],
+            "type": "string",
+            "default": "EXCLUDE_SENSITIVE_DATA",
+            "description": "Controls which detected entities are returned in the response. `EXCLUDE_SENSITIVE_DATA`: returns each detected entity's metadata (token, entity type, location, and confidence scores) but omits the original sensitive value. `ALL`: returns each detected entity's metadata and the original sensitive value. `NONE`: doesn't return detected entities.",
+            "format": "enum"
+          }
+        },
+        "description": "Entity detection and deidentification settings.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "DetectConfigV2": {
+        "required": [
+          "vaultId"
+        ],
+        "type": "object",
+        "properties": {
+          "ID": {
+            "readOnly": true,
+            "type": "string",
+            "description": "ID of the configuration."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the configuration."
+          },
+          "namespace": {
+            "readOnly": true,
+            "type": "string",
+            "description": "Namespace of the configuration."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the configuration."
+          },
+          "vaultId": {
+            "type": "string",
+            "description": "ID of the vault."
+          },
+          "vaultType": {
+            "readOnly": true,
+            "enum": [
+              "NONE",
+              "PRIVACYDB",
+              "FLOWDB",
+              "FLOWDB_SCHEMALESS"
+            ],
+            "type": "string",
+            "description": "Type of the vault.",
+            "format": "enum"
+          },
+          "detect": {
+            "$ref": "#/components/schemas/Detect"
+          },
+          "fileMapping": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileMapping"
+            },
+            "description": "Mappings for source and deidentified file locations."
+          },
+          "media": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "fileMappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileMapping"
+            },
+            "description": "Mappings for source and deidentified file locations."
+          }
+        },
+        "description": "Configuration for detecting and deidentifying entities in a vault.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "Detect_CustomTypes": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Label of the custom type. Used as the entity's identity and default token prefix."
+          },
+          "match": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Regular expressions to replace with '[<customType.label>]' enclosed in square brackets. Expressions must match the entirety of a detected entity, not just a substring, for the entity to be redacted. Expressions don't match across entity boundaries. If a string or entity matches both `skip` and `customType.label`, the entity is displayed in plaintext. If a string is detected as an entity and a `customType.match` pattern matches the entire detected entity, the entity is replaced with '[<customType.label>]'. If a string is detected as an entity but a `customType.match` pattern only matches a substring of it, the `customType.match` pattern is ignored, and the entity is processed according to the specified tokenization and transformation settings."
+          },
+          "deidentificationType": {
+            "enum": [
+              "UNKNOWN",
+              "ENTITY_UNIQUE_COUNTER",
+              "ENTITY_ONLY",
+              "VAULT_TOKEN",
+              "MASK"
+            ],
+            "type": "string",
+            "default": "ENTITY_UNIQUE_COUNTER",
+            "description": "Type of deidentification to apply to matches of this custom type.",
+            "format": "enum"
+          },
+          "destination": {
+            "type": "string",
+            "description": "Vault destination where matches of this custom type are stored. Required when `deidentificationType` is `VAULT_TOKEN`. For vaults with a schema, specify the table and column in `table.column` format (for example, `persons.product`). For schemaless vaults, specify the token group name (for example, `productTokenGroup`)."
+          },
+          "includePrefix": {
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "type": "string",
+            "default": "YES",
+            "description": "Whether to include the label as a prefix in the generated token. Only applies when `deidentificationType` is `VAULT_TOKEN`. `NO` returns the raw vault token, and the value can't be re-identified later.",
+            "format": "enum"
+          },
+          "prefixOverride": {
+            "type": "string",
+            "description": "Overrides the default entity-type prefix used in the generated token (for example, `NAAM` instead of `NAME`, producing `[NAAM_<token>]`). Can't be combined with `includePrefix: NO`."
+          }
+        },
+        "description": "Custom entity type defined by a label and a list of match values."
+      },
+      "Detect_Entity": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "enum": [
+              "NONE",
+              "BANK_ACCOUNT",
+              "CREDIT_CARD",
+              "CREDIT_CARD_EXPIRATION",
+              "CVV",
+              "DATE",
+              "DATE_INTERVAL",
+              "DOB",
+              "DRIVER_LICENSE",
+              "EMAIL_ADDRESS",
+              "HEALTHCARE_NUMBER",
+              "IP_ADDRESS",
+              "LOCATION",
+              "NAME",
+              "NUMERICAL_PII",
+              "PHONE_NUMBER",
+              "SSN",
+              "URL",
+              "VEHICLE_ID",
+              "MEDICAL_CODE",
+              "NAME_FAMILY",
+              "NAME_GIVEN",
+              "ACCOUNT_NUMBER",
+              "EVENT",
+              "FILENAME",
+              "GENDER",
+              "LANGUAGE",
+              "LOCATION_ADDRESS",
+              "LOCATION_CITY",
+              "LOCATION_COORDINATE",
+              "LOCATION_COUNTRY",
+              "LOCATION_STATE",
+              "LOCATION_ZIP",
+              "MARITAL_STATUS",
+              "MONEY",
+              "NAME_MEDICAL_PROFESSIONAL",
+              "OCCUPATION",
+              "ORGANIZATION",
+              "ORGANIZATION_MEDICAL_FACILITY",
+              "ORIGIN",
+              "PASSPORT_NUMBER",
+              "PASSWORD",
+              "PHYSICAL_ATTRIBUTE",
+              "POLITICAL_AFFILIATION",
+              "RELIGION",
+              "TIME",
+              "USERNAME",
+              "ZODIAC_SIGN",
+              "BLOOD_TYPE",
+              "CONDITION",
+              "DOSE",
+              "DRUG",
+              "INJURY",
+              "MEDICAL_PROCESS",
+              "STATISTICS",
+              "ROUTING_NUMBER",
+              "CORPORATE_ACTION",
+              "FINANCIAL_METRIC",
+              "PRODUCT",
+              "TREND",
+              "DURATION",
+              "LOCATION_ADDRESS_STREET",
+              "AGE",
+              "SEXUALITY",
+              "EFFECT",
+              "PROJECT",
+              "ORGANIZATION_ID",
+              "DAY",
+              "MONTH",
+              "YEAR",
+              "ALL",
+              "DATE_OF_DEATH",
+              "CREDIT_SCORE",
+              "SSN_IN_AADHAAR"
+            ],
+            "type": "string",
+            "default": "ALL",
+            "description": "Type of entity to detect.",
+            "format": "enum"
+          },
+          "deidentificationType": {
+            "enum": [
+              "UNKNOWN",
+              "ENTITY_UNIQUE_COUNTER",
+              "ENTITY_ONLY",
+              "VAULT_TOKEN",
+              "MASK"
+            ],
+            "type": "string",
+            "default": "ENTITY_UNIQUE_COUNTER",
+            "description": "Type of deidentification to apply. `VAULT_TOKEN` is only supported for the following file formats: `txt`, `json`, `csv`, `xml`, `jsonl`, `docx`, `xlsx`, `pptx`, `eml`. For `eml`, vault tokens apply to the headers and body text; each attachment follows its own file format.",
+            "format": "enum"
+          },
+          "destination": {
+            "type": "string",
+            "description": "Vault destination where detected values of this entity type are stored. For vaults with a schema, specify the table and column in `table.column` format (for example, `persons.name`). For schemaless vaults, specify the token group name (for example, `personTokenGroup`)."
+          },
+          "transformation": {
+            "$ref": "#/components/schemas/Entity_Transformation"
+          },
+          "includePrefix": {
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "type": "string",
+            "default": "YES",
+            "description": "Whether to include the label as a prefix in the generated token. Only applies when `deidentificationType` is `VAULT_TOKEN`. `NO` returns the raw vault token, and the value can't be re-identified later.",
+            "format": "enum"
+          },
+          "prefixOverride": {
+            "type": "string",
+            "description": "Overrides the default entity-type prefix used in the generated token (for example, `NAAM` instead of `NAME`, producing `[NAAM_<token>]`). Can't be combined with `includePrefix: NO`."
+          }
+        },
+        "description": "Entity detection and deidentification configuration."
+      },
+      "Detect_ObjectEntity": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "enum": [
+              "NONE",
+              "FACE",
+              "LICENSE_PLATE",
+              "LOGO",
+              "SIGNATURE",
+              "ALL"
+            ],
+            "type": "string",
+            "default": "ALL",
+            "description": "Type of entity to detect.",
+            "format": "enum"
+          },
+          "deidentificationType": {
+            "enum": [
+              "UNKNOWN",
+              "REDACT",
+              "UNREDACT"
+            ],
+            "type": "string",
+            "default": "UNREDACT",
+            "description": "Type of deidentification to apply.",
+            "format": "enum"
+          }
+        },
+        "description": "Object entity detection and deidentification configuration (e.g. faces, license plates)."
+      },
+      "DocumentV2": {
+        "type": "object",
+        "properties": {
+          "pdf": {
+            "$ref": "#/components/schemas/DocumentV2_Pdf"
+          }
+        },
+        "description": "Document detection and deidentification configuration.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "DocumentV2_Pdf": {
+        "type": "object",
+        "properties": {
+          "processingMode": {
+            "enum": [
+              "NONE",
+              "OCR",
+              "TEXT_LAYER"
+            ],
+            "type": "string",
+            "default": "TEXT_LAYER",
+            "description": "Processing mode for the PDF file. `TEXT_LAYER`: processes the PDF's native text layer and replaces detected entities with entity tokens (for example, `[NAME_1]`). Fast and accurate for PDFs with selectable text. `OCR`: processes the PDF as an image using optical character recognition and covers detected content with a gray box. Use for scanned or image-based PDFs. Because `OCR` rasterizes each page, the output PDF file size can be significantly larger than the input.",
+            "format": "enum"
+          },
+          "density": {
+            "maximum": 1000,
+            "type": "integer",
+            "default": 200,
+            "description": "Pixel density at which to process the PDF file. Applies only when `processingMode` is `OCR`.",
+            "format": "int32"
+          },
+          "maxResolution": {
+            "maximum": 3000,
+            "minimum": 72,
+            "type": "integer",
+            "default": 3000,
+            "description": "Max resolution at which to process the PDF file. Applies only when `processingMode` is `OCR`.",
+            "format": "int32"
+          }
+        },
+        "description": "Advanced options for processing PDF documents.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "Entity_Transformation": {
+        "type": "object",
+        "properties": {
+          "shiftDates": {
+            "$ref": "#/components/schemas/Transformation_ShiftDates"
+          }
+        },
+        "description": "Optional transformations to apply to detected entity values.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "FileMapping": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Location of the source file."
+          },
+          "destination": {
+            "type": "string",
+            "description": "Location of the target file."
+          },
+          "outputFileNameSuffix": {
+            "type": "string",
+            "description": "Suffix of the output file. For example, with outputFileNameSuffix = \"_deidentified\", \"invoice.pdf\" becomes \"invoice_deidentified.pdf\"."
+          },
+          "entitiesDestination": {
+            "type": "string",
+            "description": "Location of the entities output, as \"table.column\". For example, \"documents.entities_json\". Must be in the same table as source. If unset, the entities output is not stored in the vault."
+          },
+          "objectEntitiesDestination": {
+            "type": "string",
+            "description": "Location of the object entities output, as \"table.column\". For example, \"documents.object_entities_json\". Must be in the same table as source. If unset, the object entities output is not stored in the vault."
+          }
+        },
+        "description": "Source and destination file paths for a deidentification job."
+      },
+      "GetDetectConfigResponseV2": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/DetectConfigV2"
+          }
+        },
+        "description": "Response containing the requested v2 detect configuration."
+      },
+      "ImageV2": {
+        "type": "object",
+        "properties": {
+          "outputProcessedImage": {
+            "type": "boolean",
+            "default": true,
+            "description": "If `true`, includes processed image in the output."
+          },
+          "outputOcrText": {
+            "type": "boolean",
+            "default": false,
+            "description": "If `true`, includes text detected by OCR in the response."
+          },
+          "maskingMethod": {
+            "enum": [
+              "NONE",
+              "BLUR",
+              "BLACKBOX"
+            ],
+            "type": "string",
+            "default": "BLACKBOX",
+            "description": "Method used to mask detected entities in the image. `BLUR`: blurs each detected entity so the sensitive content is unreadable while the rest of the image is preserved. `BLACKBOX`: covers each detected entity with a solid black box.",
+            "format": "enum"
+          }
+        },
+        "description": "Image detection and deidentification configuration.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "ListDetectConfigResponseV2": {
+        "type": "object",
+        "properties": {
+          "configurations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DetectConfigV2"
+            },
+            "description": "List of detect configurations created."
+          }
+        },
+        "description": "Response containing all v2 detect configurations for the specified vault."
+      },
+      "Media": {
+        "type": "object",
+        "properties": {
+          "audio": {
+            "$ref": "#/components/schemas/AudioV2"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DocumentV2"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ImageV2"
+          }
+        },
+        "description": "Media-specific detection and deidentification configuration.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "Transformation_ShiftDates": {
+        "type": "object",
+        "properties": {
+          "minDays": {
+            "type": "integer",
+            "description": "Minimum number of days to shift dates.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648
+          },
+          "maxDays": {
+            "type": "integer",
+            "description": "Maximum number of days to shift dates.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648
+          }
+        },
+        "description": "Shifts detected date values by a random number of days within the given range. Negative values shift dates backward and positive values shift them forward.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "UpdateDetectConfigResponseV2": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/DetectConfigV2"
+          }
+        },
+        "description": "Response containing the updated v2 detect configuration."
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "streetAddress": {
+            "type": "string",
+            "description": "Address number and street name."
+          },
+          "city": {
+            "type": "string",
+            "description": "City."
+          },
+          "state": {
+            "type": "string",
+            "description": "State or province."
+          },
+          "country": {
+            "type": "string",
+            "description": "Country."
+          },
+          "zip": {
+            "type": "integer",
+            "description": "Postal code.",
+            "format": "int32"
+          }
+        },
+        "description": "A physical address.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the user."
+          },
+          "contactAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "userIdentity": {
+            "$ref": "#/components/schemas/UserIdentity"
+          },
+          "ID": {
+            "type": "string",
+            "description": "ID of the user. Generated by Skyflow."
+          },
+          "status": {
+            "enum": [
+              "NONE",
+              "CREATED",
+              "PENDING",
+              "ACTIVE",
+              "INACTIVE",
+              "ARCHIVED",
+              "DELETED",
+              "CREATION_IN_PROGRESS",
+              "DELETION_IN_PROGRESS",
+              "FAILED",
+              "RUNNING",
+              "SUCCEEDED",
+              "DELETION_FAILED"
+            ],
+            "type": "string",
+            "description": "Status of the user.",
+            "format": "enum"
+          },
+          "BasicAudit": {
+            "$ref": "#/components/schemas/BasicAudit"
+          }
+        },
+        "description": "User details.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "UserIdentity": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the user."
+          },
+          "oktaID": {
+            "type": "string",
+            "description": "Okta ID of the user."
+          }
+        },
+        "description": "Identity information of the user.",
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "CreateSTSConfigRequest": {
+        "required": [
+          "issuer",
+          "audience"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the config."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the STS configuration."
+          },
+          "issuer": {
+            "type": "string",
+            "description": "Issuer of the public keys."
+          },
+          "publicKeyJWKURI": {
+            "type": "string",
+            "description": "Public key as JWK endpoint."
+          },
+          "contextClaims": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of claims from the subject token to include as context in the exchanged token."
+          },
+          "serviceAccountIDs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of service account IDs."
+          },
+          "accountID": {
+            "type": "string",
+            "description": "ID of the account that the STS config belongs to."
+          },
+          "audience": {
+            "type": "string",
+            "description": "Audience to which the subject token must belong to."
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "CreateSTSConfigResponse": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Created STS Config ID."
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "DeleteSTSConfigResponse": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "ID of the deleted STS config."
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "ListSTSConfigResponse": {
+        "type": "object",
+        "properties": {
+          "stsConfigs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/STSConfig"
+            },
+            "description": "Retrieved STS Configs."
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "STSConfig": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Unique identifier of the STS config."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the config."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the config"
+          },
+          "issuer": {
+            "type": "string",
+            "description": "Issuer of the public keys."
+          },
+          "publicKeyJWKURI": {
+            "type": "string",
+            "description": "Public key as JWK endpoint."
+          },
+          "serviceAccountIDs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of service account IDs"
+          },
+          "contextClaims": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of claims from the subject token to include as context in the exchanged token"
+          },
+          "accountID": {
+            "type": "string",
+            "description": "ID of the account that the STS config belongs to."
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Read-only. Namespace of the STS config. Generated by Skyflow."
+          },
+          "BasicAudit": {
+            "$ref": "#/components/schemas/BasicAudit"
+          },
+          "audience": {
+            "type": "string",
+            "description": "Audience to which the subject token must belong to."
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "UpdateSTSConfigRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the config."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the STS configuration."
+          },
+          "issuer": {
+            "type": "string",
+            "description": "Issuer of the public keys."
+          },
+          "publicKeyJWKURI": {
+            "type": "string",
+            "description": "Public keys as JWK endpoint."
+          },
+          "contextClaims": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of claims from the subject token to include as context in the exchanged token."
+          },
+          "serviceAccountIDs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of service account IDs."
+          },
+          "audience": {
+            "type": "string",
+            "description": "Audience to which the subject token must belong to."
+          }
+        },
+        "x-visibility": [
+          "external"
+        ]
+      },
+      "ForwardProxySecret": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Username for the upstream egress proxy. For Oxylabs this carries the \"customer-\" prefix."
+          },
+          "password": {
+            "type": "string",
+            "description": "Password for the upstream egress proxy."
+          }
+        },
+        "description": "Credentials for the upstream egress proxy a FORWARD_PROXY connection tunnels through (e.g. Oxylabs).\n A real secret, stored/transmitted encrypted and redacted on read, unlike the plain-string\n HeaderInjection values which must never carry credentials.",
         "x-visibility": [
           "external"
         ]

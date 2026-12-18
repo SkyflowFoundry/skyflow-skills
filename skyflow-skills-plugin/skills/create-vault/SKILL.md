@@ -7,6 +7,8 @@ description: Create Skyflow vaults programmatically using the Management API, in
 
 This skill guides you through creating Skyflow vaults programmatically using an API-first approach. Skyflow vaults securely store and protect sensitive data with built-in tokenization, redaction, and compliance controls.
 
+> **Creating a Flow Vault?** Flow Vault (the next-generation vault, data host `*.skyvault.skyflowapis.com`) uses a different API and schema format — named token groups instead of field tags. Use the **create-flow-vault** skill instead.
+
 ## Overview
 
 There are three approaches to creating a vault:
@@ -111,7 +113,7 @@ Use `vault-samples/scratch-template.json` as a minimal starting point, then modi
 
 ```json
 {
-  "name": "my_vault",
+  "name": "myvault",
   "description": "Vault description",
   "vaultSchema": {
     "schemas": [
@@ -264,7 +266,7 @@ Run the API call from Step 1 (template or custom schema approach). The response 
 ```bash
 export VAULT_ID=<vault-id-from-create-response>
 
-curl -s -X GET "$MANAGEMENT_URL/v1/vaults/$VAULT_ID/" \
+curl -s -X GET "$MANAGEMENT_URL/v1/vaults/$VAULT_ID" \
   -H "X-SKYFLOW-ACCOUNT-ID: $ACCOUNT_ID" \
   -H "Authorization: Bearer $TOKEN"
 ```

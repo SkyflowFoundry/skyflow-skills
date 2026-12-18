@@ -2,12 +2,12 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Detect API",
-    "description": "**Note:** This API is in beta and subject to change.\n\nThis API detects and de-identifies sensitive data in the specified content.\n\nThe Detect API is available from two base URIs. *identifier* is the identifier in your vault's URL.\n\n- **Sandbox:** https://*identifier*.vault.skyflowapis-preview.com\n- **Production:** https://*identifier*.vault.skyflowapis.com\n\nThe user or service account calling the Detect API must have Detect Invoker or Vault Owner permissions for the specified vault.\n\nWhen you make an API call, you need to add an *Authorization* header:\n\n| Header | Value | Example |\n| --- | --- | --- |\n| Authorization | A Bearer Token. See [API Authentication](/docs/fundamentals/api-authentication). | `Authorization: Bearer eyJhbGciOiJSUzI...1NiIsJdfPA` |",
+    "description": "**Note:** This API is in beta and subject to change.\n\nThis API detects and de-identifies sensitive data in the specified content.\n\nThe Detect API is available from two base URIs. *identifier* is the identifier in your vault's URL.\n\n- **Sandbox:** https://*identifier*.vault.skyflowapis-preview.com\n- **Production:** https://*identifier*.vault.skyflowapis.com\n\n### Roles and governance\n\nSkyflow provides two built-in roles for the Detect API:\n\n- **Detect Invoker** can de-identify data, and insert de-identified values into the vault (row write access).\n- **Detect Manager** includes every permission granted to Detect Invoker, plus permission to create, update, and delete Detect configurations.\n\nThe user or service account calling the Detect API must have the Detect Invoker, Detect Manager, or Vault Owner role, for the specified vault.\n\nRe-identification is governed the same way as vault de-tokenization: there's no dedicated re-identification role or permission. Re-identifying values stored as `vault_token` additionally requires a policy that grants the Detokenization action on the relevant table and columns, unless the caller has the Vault Owner role — holding Detect Invoker or Detect Manager alone isn't sufficient.\n\nWhen you make an API call, you need to add an *Authorization* header:\n\n| Header | Value | Example |\n| --- | --- | --- |\n| Authorization | A Bearer Token. See [API Authentication](/docs/fundamentals/api-authentication). | `Authorization: Bearer eyJhbGciOiJSUzI...1NiIsJdfPA` |",
     "license": {
       "name": "Proprietary",
       "url": "https://docs.skyflow.com"
     },
-    "version": "2026.06"
+    "version": "2026.11"
   },
   "servers": [
     {
@@ -1438,7 +1438,7 @@
           "Files V2"
         ],
         "summary": "De-identify File V2",
-        "description": "De-identifies sensitive data from a file.<br/><br/><b>Note</b>:\n- Layout may vary with token-based redaction for MS Office files (PPT, DOCX, and XLS) and PDFs when token-based PDF processing is selected.\n- V2 API is in beta and feature-flagged.",
+        "description": "De-identifies sensitive data from a file.<br/><br/><b>Note</b>:\n- Layout may vary with token-based redaction for MS Office files (PPT, DOCX, and XLS) and PDFs when token-based PDF processing is selected.\n- V2 API is in beta.\n- For `eml` files, headers, body text, and attachment file names are de-identified, and each attachment is de-identified as its own file format. Supported attachment formats are `pdf`, `doc`, `docx`, `xls`, `xlsx`, `ppt`, `pptx`, `txt`, `csv`, `json`, `jsonl`, `xml`, `png`, `jpg`, `jpeg`, `gif`, `tif`, `tiff`, `bmp`, and `dcm`. The run fails if any attachment's format isn't supported (for example, audio or `zip`), if an attachment is larger than the limit for its format, or if the email is encrypted or holds a `.msg` or `winmail.dat` attachment.\n- For `eml` files, `transformations` aren't supported. A request that includes them returns a 400.\n- For `eml` files, email addresses in headers are replaced with tokens, so they're no longer valid addresses.\n- For `eml` files, `ENTITIES` and `OBJECT_ENTITIES` list what was found in the headers, body text, and attachment file names, not inside attachments.\n- For `eml` files, `DKIM-Signature` and `ARC-*` headers are removed when the email changes, because the signatures no longer match. Redacting `Message-ID`, `In-Reply-To`, and `References` may stop mail apps from grouping replies into conversations.\n- Re-identifying an `eml` file isn't supported yet.",
         "operationId": "deidentify_file_v2",
         "requestBody": {
           "description": "Request to de-identify a file. Provide either `configurationId` or `configuration` — only one is required.",
@@ -1448,7 +1448,68 @@
                 "$ref": "#/components/schemas/DeidentifyFileRequestV2"
               },
               "examples": {
-                "Placeholders": {
+                "Inline configuration": {
+                  "value": {
+                    "dataSource": "BASE64",
+                    "value": "$BASE64_DATA",
+                    "dataFormat": "pdf",
+                    "configuration": {
+                      "vaultId": "$VAULT_ID",
+                      "detect": {
+                        "entities": [
+                          {
+                            "entityType": "NAME",
+                            "deidentificationType": "VAULT_TOKEN",
+                            "destination": "persons.name"
+                          },
+                          {
+                            "entityType": "DOB",
+                            "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                            "transformation": {
+                              "shiftDates": {
+                                "minDays": 10,
+                                "maxDays": 30
+                              }
+                            }
+                          },
+                          {
+                            "entityType": "ALL",
+                            "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                          }
+                        ],
+                        "restrict": {
+                          "pattern": [
+                            "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                          ]
+                        },
+                        "skip": {
+                          "pattern": [
+                            "Skyflow"
+                          ]
+                        },
+                        "customTypes": [
+                          {
+                            "label": "EMPLOYEE_ID",
+                            "match": [
+                              "EMP-[0-9]{6}"
+                            ]
+                          }
+                        ],
+                        "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                      },
+                      "media": {
+                        "document": {
+                          "pdf": {
+                            "processingMode": "TEXT_LAYER",
+                            "density": 200,
+                            "maxResolution": 3000
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "Configuration ID": {
                   "value": {
                     "dataSource": "BASE64",
                     "value": "$BASE64_DATA",
@@ -1470,7 +1531,12 @@
                   "$ref": "#/components/schemas/DeidentifyFileResponseV2"
                 },
                 "examples": {
-                  "Placeholders": {
+                  "Inline configuration": {
+                    "value": {
+                      "runId": "$RUN_ID"
+                    }
+                  },
+                  "Configuration ID": {
                     "value": {
                       "runId": "$RUN_ID"
                     }
@@ -1501,7 +1567,78 @@
         ],
         "x-examples": [
           {
-            "name": "Placeholders",
+            "name": "Inline configuration",
+            "request": {
+              "body": {
+                "dataSource": "BASE64",
+                "value": "$BASE64_DATA",
+                "dataFormat": "pdf",
+                "configuration": {
+                  "vaultId": "$VAULT_ID",
+                  "detect": {
+                    "entities": [
+                      {
+                        "entityType": "NAME",
+                        "deidentificationType": "VAULT_TOKEN",
+                        "destination": "persons.name"
+                      },
+                      {
+                        "entityType": "DOB",
+                        "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                        "transformation": {
+                          "shiftDates": {
+                            "minDays": 10,
+                            "maxDays": 30
+                          }
+                        }
+                      },
+                      {
+                        "entityType": "ALL",
+                        "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                      }
+                    ],
+                    "restrict": {
+                      "pattern": [
+                        "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                      ]
+                    },
+                    "skip": {
+                      "pattern": [
+                        "Skyflow"
+                      ]
+                    },
+                    "customTypes": [
+                      {
+                        "label": "EMPLOYEE_ID",
+                        "match": [
+                          "EMP-[0-9]{6}"
+                        ]
+                      }
+                    ],
+                    "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                  },
+                  "media": {
+                    "document": {
+                      "pdf": {
+                        "processingMode": "TEXT_LAYER",
+                        "density": 200,
+                        "maxResolution": 3000
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "response": {
+              "200": {
+                "body": {
+                  "runId": "$RUN_ID"
+                }
+              }
+            }
+          },
+          {
+            "name": "Configuration ID",
             "request": {
               "body": {
                 "dataSource": "BASE64",
@@ -1530,7 +1667,7 @@
           "Strings V2"
         ],
         "summary": "De-identify String V2",
-        "description": "De-identifies sensitive data from a string.<br/><br/><b>Note</b>: V2 API is in beta and feature-flagged.",
+        "description": "De-identifies sensitive data from a string.<br/><br/><b>Note</b>: V2 API is in beta.",
         "operationId": "deidentify_string_v2",
         "requestBody": {
           "description": "Request to de-identify a string. Provide either `configurationId` or `configuration` — only one is required.",
@@ -1540,7 +1677,57 @@
                 "$ref": "#/components/schemas/DeidentifyStringRequestV2"
               },
               "examples": {
-                "Placeholders": {
+                "Inline configuration": {
+                  "value": {
+                    "text": "My name is John Doe, and my email is johndoe@acme.com.",
+                    "configuration": {
+                      "vaultId": "$VAULT_ID",
+                      "detect": {
+                        "entities": [
+                          {
+                            "entityType": "NAME",
+                            "deidentificationType": "VAULT_TOKEN",
+                            "destination": "persons.name"
+                          },
+                          {
+                            "entityType": "DOB",
+                            "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                            "transformation": {
+                              "shiftDates": {
+                                "minDays": 10,
+                                "maxDays": 30
+                              }
+                            }
+                          },
+                          {
+                            "entityType": "ALL",
+                            "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                          }
+                        ],
+                        "restrict": {
+                          "pattern": [
+                            "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                          ]
+                        },
+                        "skip": {
+                          "pattern": [
+                            "Skyflow"
+                          ]
+                        },
+                        "customTypes": [
+                          {
+                            "label": "EMPLOYEE_ID",
+                            "match": [
+                              "EMP-[0-9]{6}"
+                            ]
+                          }
+                        ],
+                        "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                      }
+                    }
+                  }
+                },
+                "Configuration ID": {
                   "value": {
                     "text": "My name is John Doe, and my email is johndoe@acme.com.",
                     "configurationId": "$CONFIGURATION_ID"
@@ -1560,7 +1747,47 @@
                   "$ref": "#/components/schemas/DeidentifyStringResponseV2"
                 },
                 "examples": {
-                  "Placeholders": {
+                  "Inline configuration": {
+                    "value": {
+                      "processedText": "My name is [NAME_1] and my email is [EMAIL_ADDRESS_1].",
+                      "entities": [
+                        {
+                          "token": "NAME_1",
+                          "value": "",
+                          "location": {
+                            "startIndex": 11,
+                            "endIndex": 19,
+                            "startIndexProcessed": 11,
+                            "endIndexProcessed": 19
+                          },
+                          "entityType": "NAME",
+                          "entityScores": {
+                            "NAME": 0.9152
+                          }
+                        },
+                        {
+                          "token": "EMAIL_ADDRESS_1",
+                          "value": "",
+                          "location": {
+                            "startIndex": 36,
+                            "endIndex": 52,
+                            "startIndexProcessed": 36,
+                            "endIndexProcessed": 53
+                          },
+                          "entityType": "EMAIL_ADDRESS",
+                          "entityScores": {
+                            "EMAIL_ADDRESS": 0.8955
+                          }
+                        }
+                      ],
+                      "metrics": {
+                        "size": 0.05,
+                        "wordCount": 10,
+                        "characterCount": 53
+                      }
+                    }
+                  },
+                  "Configuration ID": {
                     "value": {
                       "processedText": "My name is [NAME_1] and my email is [EMAIL_ADDRESS_1].",
                       "entities": [
@@ -1626,7 +1853,102 @@
         ],
         "x-examples": [
           {
-            "name": "Placeholders",
+            "name": "Inline configuration",
+            "request": {
+              "body": {
+                "text": "My name is John Doe, and my email is johndoe@acme.com.",
+                "configuration": {
+                  "vaultId": "$VAULT_ID",
+                  "detect": {
+                    "entities": [
+                      {
+                        "entityType": "NAME",
+                        "deidentificationType": "VAULT_TOKEN",
+                        "destination": "persons.name"
+                      },
+                      {
+                        "entityType": "DOB",
+                        "deidentificationType": "ENTITY_UNIQUE_COUNTER",
+                        "transformation": {
+                          "shiftDates": {
+                            "minDays": 10,
+                            "maxDays": 30
+                          }
+                        }
+                      },
+                      {
+                        "entityType": "ALL",
+                        "deidentificationType": "ENTITY_UNIQUE_COUNTER"
+                      }
+                    ],
+                    "restrict": {
+                      "pattern": [
+                        "[0-9]{3}-[0-9]{2}-[0-9]{4}"
+                      ]
+                    },
+                    "skip": {
+                      "pattern": [
+                        "Skyflow"
+                      ]
+                    },
+                    "customTypes": [
+                      {
+                        "label": "EMPLOYEE_ID",
+                        "match": [
+                          "EMP-[0-9]{6}"
+                        ]
+                      }
+                    ],
+                    "returnEntities": "EXCLUDE_SENSITIVE_DATA"
+                  }
+                }
+              }
+            },
+            "response": {
+              "200": {
+                "body": {
+                  "processedText": "My name is [NAME_1] and my email is [EMAIL_ADDRESS_1].",
+                  "entities": [
+                    {
+                      "token": "NAME_1",
+                      "value": "",
+                      "location": {
+                        "startIndex": 11,
+                        "endIndex": 19,
+                        "startIndexProcessed": 11,
+                        "endIndexProcessed": 19
+                      },
+                      "entityType": "NAME",
+                      "entityScores": {
+                        "NAME": 0.9152
+                      }
+                    },
+                    {
+                      "token": "EMAIL_ADDRESS_1",
+                      "value": "",
+                      "location": {
+                        "startIndex": 36,
+                        "endIndex": 52,
+                        "startIndexProcessed": 36,
+                        "endIndexProcessed": 53
+                      },
+                      "entityType": "EMAIL_ADDRESS",
+                      "entityScores": {
+                        "EMAIL_ADDRESS": 0.8955
+                      }
+                    }
+                  ],
+                  "metrics": {
+                    "size": 0.05,
+                    "wordCount": 10,
+                    "characterCount": 53
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "Configuration ID",
             "request": {
               "body": {
                 "text": "My name is John Doe, and my email is johndoe@acme.com.",
@@ -1688,7 +2010,7 @@
           "Guardrails V2"
         ],
         "summary": "Check Guardrails V2",
-        "description": "Preserve safety and compliance with usage policies.<br/><br/><b>Note</b>: V2 API is in beta and feature-flagged.",
+        "description": "Preserve safety and compliance with usage policies.<br/><br/><b>Note</b>: V2 API is in beta.",
         "operationId": "check_guardrails_v2",
         "requestBody": {
           "content": {
@@ -1699,10 +2021,10 @@
               "examples": {
                 "Placeholders": {
                   "value": {
-                    "vault_id": "$VAULT_ID",
+                    "vaultId": "$VAULT_ID",
                     "text": "I love to play cricket.",
-                    "check_toxicity": true,
-                    "deny_topics": [
+                    "checkToxicity": true,
+                    "denyTopics": [
                       "sports"
                     ]
                   }
@@ -1725,7 +2047,7 @@
                     "value": {
                       "text": "I love to play cricket.",
                       "toxic": false,
-                      "denied_topic": true,
+                      "deniedTopic": true,
                       "validation": "failed"
                     }
                   }
@@ -1758,10 +2080,10 @@
             "name": "Placeholders",
             "request": {
               "body": {
-                "vault_id": "$VAULT_ID",
+                "vaultId": "$VAULT_ID",
                 "text": "I love to play cricket.",
-                "check_toxicity": true,
-                "deny_topics": [
+                "checkToxicity": true,
+                "denyTopics": [
                   "sports"
                 ]
               }
@@ -1771,7 +2093,7 @@
                 "body": {
                   "text": "I love to play cricket.",
                   "toxic": false,
-                  "denied_topic": true,
+                  "deniedTopic": true,
                   "validation": "failed"
                 }
               }
@@ -1789,7 +2111,7 @@
           "Files V2"
         ],
         "summary": "Re-identify File V2",
-        "description": "Re-identifies tokens in a file.<br/><br/><b>Note</b>: V2 API is in beta and feature-flagged.",
+        "description": "Re-identifies tokens in a file.<br/><br/>Requires the Detect Invoker, Detect Manager, or Vault Owner role. Re-identifying `vault_token` values also requires a policy that separately grants the Detokenization action, unless the caller has the Vault Owner role.<br/><br/><b>Note</b>: V2 API is in beta.",
         "operationId": "reidentify_file_v2",
         "requestBody": {
           "content": {
@@ -1798,12 +2120,32 @@
                 "$ref": "#/components/schemas/ReidentifyFileRequestV2"
               },
               "examples": {
-                "Placeholders": {
+                "For SkyVault Vault": {
                   "value": {
                     "dataSource": "BASE64",
                     "value": "$BASE64_DATA",
                     "dataFormat": "txt",
-                    "vaultId": "$VAULT_ID"
+                    "vaultId": "$VAULT_ID",
+                    "redactionLevel": [
+                      {
+                        "entityName": "EMAIL_ADDRESS",
+                        "redactionType": "MASKED"
+                      }
+                    ]
+                  }
+                },
+                "For FlowVault Vault": {
+                  "value": {
+                    "dataSource": "BASE64",
+                    "value": "$BASE64_DATA",
+                    "dataFormat": "txt",
+                    "vaultId": "$VAULT_ID",
+                    "redactionLevel": [
+                      {
+                        "tokenGroupName": "personTokenGroup",
+                        "redactionPattern": "personMaskPattern"
+                      }
+                    ]
                   }
                 }
               }
@@ -1820,7 +2162,7 @@
                   "$ref": "#/components/schemas/ReidentifyFileResponseV2"
                 },
                 "examples": {
-                  "Placeholders": {
+                  "For SkyVault Vault": {
                     "value": {
                       "status": "SUCCESS",
                       "outputType": "BASE64",
@@ -1830,7 +2172,30 @@
                           "processedFileType": "REIDENTIFIED_FILE",
                           "processedFileExtension": "txt"
                         }
-                      ]
+                      ],
+                      "metrics": {
+                        "size": 1.2,
+                        "wordCount": 210,
+                        "characterCount": 1230
+                      }
+                    }
+                  },
+                  "For FlowVault Vault": {
+                    "value": {
+                      "status": "SUCCESS",
+                      "outputType": "BASE64",
+                      "output": [
+                        {
+                          "processedFile": "$PROCESSED_FILE",
+                          "processedFileType": "REIDENTIFIED_FILE",
+                          "processedFileExtension": "txt"
+                        }
+                      ],
+                      "metrics": {
+                        "size": 1.2,
+                        "wordCount": 210,
+                        "characterCount": 1230
+                      }
                     }
                   }
                 }
@@ -1859,13 +2224,19 @@
         ],
         "x-examples": [
           {
-            "name": "Placeholders",
+            "name": "For SkyVault Vault",
             "request": {
               "body": {
                 "dataSource": "BASE64",
                 "value": "$BASE64_DATA",
                 "dataFormat": "txt",
-                "vaultId": "$VAULT_ID"
+                "vaultId": "$VAULT_ID",
+                "redactionLevel": [
+                  {
+                    "entityName": "EMAIL_ADDRESS",
+                    "redactionType": "MASKED"
+                  }
+                ]
               }
             },
             "response": {
@@ -1879,7 +2250,49 @@
                       "processedFileType": "REIDENTIFIED_FILE",
                       "processedFileExtension": "txt"
                     }
-                  ]
+                  ],
+                  "metrics": {
+                    "size": 1.2,
+                    "wordCount": 210,
+                    "characterCount": 1230
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "For FlowVault Vault",
+            "request": {
+              "body": {
+                "dataSource": "BASE64",
+                "value": "$BASE64_DATA",
+                "dataFormat": "txt",
+                "vaultId": "$VAULT_ID",
+                "redactionLevel": [
+                  {
+                    "tokenGroupName": "personTokenGroup",
+                    "redactionPattern": "personMaskPattern"
+                  }
+                ]
+              }
+            },
+            "response": {
+              "200": {
+                "body": {
+                  "status": "SUCCESS",
+                  "outputType": "BASE64",
+                  "output": [
+                    {
+                      "processedFile": "$PROCESSED_FILE",
+                      "processedFileType": "REIDENTIFIED_FILE",
+                      "processedFileExtension": "txt"
+                    }
+                  ],
+                  "metrics": {
+                    "size": 1.2,
+                    "wordCount": 210,
+                    "characterCount": 1230
+                  }
                 }
               }
             }
@@ -1896,7 +2309,7 @@
           "Strings V2"
         ],
         "summary": "Re-identify String V2",
-        "description": "Re-identifies tokens in a string.<br/><br/><b>Note</b>: V2 API is in beta and feature-flagged.",
+        "description": "Re-identifies tokens in a string.<br/><br/>Requires the Detect Invoker, Detect Manager, or Vault Owner role. Re-identifying `vault_token` values also requires a policy that separately grants the Detokenization action, unless the caller has the Vault Owner role.<br/><br/><b>Note</b>: V2 API is in beta.",
         "operationId": "reidentify_string_v2",
         "requestBody": {
           "content": {
@@ -1905,10 +2318,28 @@
                 "$ref": "#/components/schemas/ReidentifyStringRequestV2"
               },
               "examples": {
-                "Placeholders": {
+                "For SkyVault Vault": {
                   "value": {
                     "vaultId": "$VAULT_ID",
-                    "text": "My name is [NAME_1], and my email is [EMAIL_ADDRESS_1]."
+                    "text": "My name is [NAME_1], and my email is [EMAIL_ADDRESS_1].",
+                    "redactionLevel": [
+                      {
+                        "entityName": "EMAIL_ADDRESS",
+                        "redactionType": "MASKED"
+                      }
+                    ]
+                  }
+                },
+                "For FlowVault Vault": {
+                  "value": {
+                    "vaultId": "$VAULT_ID",
+                    "text": "My name is [NAME_1], and my email is [EMAIL_ADDRESS_1].",
+                    "redactionLevel": [
+                      {
+                        "tokenGroupName": "personTokenGroup",
+                        "redactionPattern": "personMaskPattern"
+                      }
+                    ]
                   }
                 }
               }
@@ -1925,9 +2356,24 @@
                   "$ref": "#/components/schemas/ReidentifyStringResponseV2"
                 },
                 "examples": {
-                  "Placeholders": {
+                  "For SkyVault Vault": {
                     "value": {
-                      "processedText": "My name is John Doe, and my email is johndoe@acme.com."
+                      "processedText": "My name is John Doe, and my email is XXXXXXX@XXXX.com.",
+                      "metrics": {
+                        "size": 0.05,
+                        "wordCount": 10,
+                        "characterCount": 54
+                      }
+                    }
+                  },
+                  "For FlowVault Vault": {
+                    "value": {
+                      "processedText": "My name is XXXX XXXX, and my email is johndoe@acme.com.",
+                      "metrics": {
+                        "size": 0.05,
+                        "wordCount": 10,
+                        "characterCount": 54
+                      }
                     }
                   }
                 }
@@ -1956,17 +2402,55 @@
         ],
         "x-examples": [
           {
-            "name": "Placeholders",
+            "name": "For SkyVault Vault",
             "request": {
               "body": {
                 "vaultId": "$VAULT_ID",
-                "text": "My name is [NAME_1], and my email is [EMAIL_ADDRESS_1]."
+                "text": "My name is [NAME_1], and my email is [EMAIL_ADDRESS_1].",
+                "redactionLevel": [
+                  {
+                    "entityName": "EMAIL_ADDRESS",
+                    "redactionType": "MASKED"
+                  }
+                ]
               }
             },
             "response": {
               "200": {
                 "body": {
-                  "processedText": "My name is John Doe, and my email is johndoe@acme.com."
+                  "processedText": "My name is John Doe, and my email is XXXXXXX@XXXX.com.",
+                  "metrics": {
+                    "size": 0.05,
+                    "wordCount": 10,
+                    "characterCount": 54
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "For FlowVault Vault",
+            "request": {
+              "body": {
+                "vaultId": "$VAULT_ID",
+                "text": "My name is [NAME_1], and my email is [EMAIL_ADDRESS_1].",
+                "redactionLevel": [
+                  {
+                    "tokenGroupName": "personTokenGroup",
+                    "redactionPattern": "personMaskPattern"
+                  }
+                ]
+              }
+            },
+            "response": {
+              "200": {
+                "body": {
+                  "processedText": "My name is XXXX XXXX, and my email is johndoe@acme.com.",
+                  "metrics": {
+                    "size": 0.05,
+                    "wordCount": 10,
+                    "characterCount": 54
+                  }
                 }
               }
             }
@@ -1983,7 +2467,7 @@
           "Files V2"
         ],
         "summary": "Get Detect Run V2",
-        "description": "Returns the status of a detect run.<br/><br/><b>Note</b>: V2 API is in beta and feature-flagged.",
+        "description": "Returns the status of a detect run.<br/><br/><b>Note</b>: V2 API is in beta.",
         "operationId": "get_run_v2",
         "parameters": [
           {
@@ -2019,11 +2503,18 @@
                       "output": [
                         {
                           "processedFile": "$REDACTED_TEXT_URL",
-                          "processedFileType": "REDACTED_TEXT"
+                          "processedFileType": "REDACTED_TEXT",
+                          "processedFileExtension": "txt"
                         },
                         {
                           "processedFile": "$ENTITIES_URL",
-                          "processedFileType": "ENTITIES"
+                          "processedFileType": "ENTITIES",
+                          "processedFileExtension": "json"
+                        },
+                        {
+                          "processedFile": "$OBJECT_ENTITIES_URL",
+                          "processedFileType": "OBJECT_ENTITIES",
+                          "processedFileExtension": "json"
                         }
                       ],
                       "message": "De-identification completed successfully."
@@ -2070,11 +2561,18 @@
                   "output": [
                     {
                       "processedFile": "$REDACTED_TEXT_URL",
-                      "processedFileType": "REDACTED_TEXT"
+                      "processedFileType": "REDACTED_TEXT",
+                      "processedFileExtension": "txt"
                     },
                     {
                       "processedFile": "$ENTITIES_URL",
-                      "processedFileType": "ENTITIES"
+                      "processedFileType": "ENTITIES",
+                      "processedFileExtension": "json"
+                    },
+                    {
+                      "processedFile": "$OBJECT_ENTITIES_URL",
+                      "processedFileType": "OBJECT_ENTITIES",
+                      "processedFileExtension": "json"
                     }
                   ],
                   "message": "De-identification completed successfully."
@@ -2097,7 +2595,7 @@
           "outputProcessedAudio": {
             "type": "boolean",
             "default": true,
-            "description": "If `true`, includes processed audio file in the response."
+            "description": "If `true`, includes processed audio file in the response. Can't be used together with `outputTranscription`."
           },
           "outputTranscription": {
             "enum": [
@@ -2109,7 +2607,7 @@
             ],
             "type": "string",
             "default": "NONE",
-            "description": "Transcription type to include in the response.",
+            "description": "Type of transcription to include in the response. `TRANSCRIPTION`: standard transcript of the audio. `MEDICAL_TRANSCRIPTION`: transcript focused on medical content and terminology. `DIARIZED_TRANSCRIPTION`: speaker-separated transcript that labels each speaker's dialogue. `MEDICAL_DIARIZED_TRANSCRIPTION`: speaker-separated transcript focused on medical content and terminology. `NONE`: no transcription is included. Can't be used together with `outputProcessedAudio`.",
             "format": "enum"
           },
           "bleep": {
@@ -2219,9 +2717,7 @@
       "DeidentifyFileRequestV2": {
         "required": [
           "dataSource",
-          "value",
-          "configurationId",
-          "dataFormat"
+          "value"
         ],
         "type": "object",
         "properties": {
@@ -2263,10 +2759,11 @@
               "dcm",
               "jsonl",
               "zip",
-              "gif"
+              "gif",
+              "eml"
             ],
             "type": "string",
-            "description": "Format of the input file.",
+            "description": "Format of the input file. The `VAULT_TOKEN` de-identification type is supported only for `txt`, `json`, `csv`, `xml`, `jsonl`, `docx`, `xlsx`, `pptx`, and `eml` files. For `eml`, vault tokens replace entities in the headers and body text. Each attachment is de-identified by the rules of its own format, so an attachment whose format doesn't support `VAULT_TOKEN`, such as a PDF or an image, is redacted without vault tokens and the request still succeeds.",
             "format": "enum"
           },
           "configurationId": {
@@ -2433,8 +2930,7 @@
       },
       "DeidentifyStringRequestV2": {
         "required": [
-          "text",
-          "configurationId"
+          "text"
         ],
         "type": "object",
         "properties": {
@@ -2804,14 +3300,14 @@
             "items": {
               "type": "string"
             },
-            "description": "Regular expressions to replace with '[RESTRICTED]'. Expressions must match the entirety of a detected entity, not just a substring, for the entity to be restricted. Expressions don't match across entity boundaries. If a string or entity matches both `skip` and `restrict`, the entity is displayed in plaintext. If a string is detected as an entity and a `restrict` pattern matches the entire detected entity, the entity is replaced with '[RESTRICTED]'. If a string is detected as an entity but a `restrict` pattern only matches a substring of it, the `restrict` pattern is ignored, and the entity is processed according to the specified tokenization and transformation settings. <b>Note</b>: Vault tokens are currently not supported."
+            "description": "Settings for restricting detected entities. A detected entity is replaced with '[RESTRICTED]' only when a `restrict` pattern matches the entity's full value. If a pattern matches only a substring of the detected entity, the pattern is ignored and the entity is processed according to the configured tokenization and transformation settings. Patterns don't match across entity boundaries. If an entity matches both a `skip` and a `restrict` pattern, `skip` takes precedence and the entity is displayed in plaintext. <b>Note</b>: Vault tokens are currently not supported."
           },
           "skip": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Regular expressions to display in plaintext. Entities appear in plaintext if an expression matches either the entirety of a detected entity or a substring of it. Expressions don't match across entity boundaries. If a string or entity matches both `skip` and `restrict`, the entity is displayed in plaintext."
+            "description": "Settings for bypassing deidentification on detected entities. A detected entity is displayed in plaintext when a `skip` pattern matches either the entity's full value or any substring of it. Patterns don't match across entity boundaries. If an entity matches both a `skip` and a `restrict` pattern, `skip` takes precedence and the entity is displayed in plaintext."
           },
           "customTypes": {
             "type": "array",
@@ -2828,7 +3324,7 @@
             ],
             "type": "string",
             "default": "EXCLUDE_SENSITIVE_DATA",
-            "description": "Controls which entities are returned in the response.",
+            "description": "Controls which detected entities are returned in the response. `EXCLUDE_SENSITIVE_DATA`: returns each detected entity's metadata (token, entity type, location, and confidence scores) but omits the original sensitive value. `ALL`: returns each detected entity's metadata and the original sensitive value. `NONE`: doesn't return detected entities.",
             "format": "enum"
           }
         },
@@ -3032,7 +3528,8 @@
               "UNKNOWN",
               "FAILED",
               "SUCCESS",
-              "IN_PROGRESS"
+              "IN_PROGRESS",
+              "QUEUED"
             ],
             "type": "string",
             "description": "Status of the operation.",
@@ -3093,7 +3590,8 @@
               "UNKNOWN",
               "FAILED",
               "SUCCESS",
-              "IN_PROGRESS"
+              "IN_PROGRESS",
+              "QUEUED"
             ],
             "type": "string",
             "description": "Status of the detect run.",
@@ -3131,7 +3629,7 @@
         "properties": {
           "label": {
             "type": "string",
-            "description": "Label of the custom type. <b>Note</b>: Vault tokens are currently not supported."
+            "description": "Label of the custom type. Used as the entity's identity and default token prefix."
           },
           "match": {
             "type": "array",
@@ -3139,6 +3637,37 @@
               "type": "string"
             },
             "description": "Regular expressions to replace with '[<customType.label>]' enclosed in square brackets. Expressions must match the entirety of a detected entity, not just a substring, for the entity to be redacted. Expressions don't match across entity boundaries. If a string or entity matches both `skip` and `customType.label`, the entity is displayed in plaintext. If a string is detected as an entity and a `customType.match` pattern matches the entire detected entity, the entity is replaced with '[<customType.label>]'. If a string is detected as an entity but a `customType.match` pattern only matches a substring of it, the `customType.match` pattern is ignored, and the entity is processed according to the specified tokenization and transformation settings."
+          },
+          "deidentificationType": {
+            "enum": [
+              "UNKNOWN",
+              "ENTITY_UNIQUE_COUNTER",
+              "ENTITY_ONLY",
+              "VAULT_TOKEN",
+              "MASK"
+            ],
+            "type": "string",
+            "default": "ENTITY_UNIQUE_COUNTER",
+            "description": "Type of deidentification to apply to matches of this custom type.",
+            "format": "enum"
+          },
+          "destination": {
+            "type": "string",
+            "description": "Vault destination where matches of this custom type are stored. Required when `deidentificationType` is `VAULT_TOKEN`. For vaults with a schema, specify the table and column in `table.column` format (for example, `persons.product`). For schemaless vaults, specify the token group name (for example, `productTokenGroup`)."
+          },
+          "includePrefix": {
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "type": "string",
+            "default": "YES",
+            "description": "Whether to include the label as a prefix in the generated token. Only applies when `deidentificationType` is `VAULT_TOKEN`. `NO` returns the raw vault token, and the value can't be re-identified later.",
+            "format": "enum"
+          },
+          "prefixOverride": {
+            "type": "string",
+            "description": "Overrides the default entity-type prefix used in the generated token (for example, `NAAM` instead of `NAME`, producing `[NAAM_<token>]`). Can't be combined with `includePrefix: NO`."
           }
         },
         "description": "Custom entity type defined by a label and a list of match values."
@@ -3218,7 +3747,10 @@
               "DAY",
               "MONTH",
               "YEAR",
-              "ALL"
+              "ALL",
+              "DATE_OF_DEATH",
+              "CREDIT_SCORE",
+              "SSN_IN_AADHAAR"
             ],
             "type": "string",
             "default": "ALL",
@@ -3230,19 +3762,34 @@
               "UNKNOWN",
               "ENTITY_UNIQUE_COUNTER",
               "ENTITY_ONLY",
-              "VAULT_TOKEN"
+              "VAULT_TOKEN",
+              "MASK"
             ],
             "type": "string",
             "default": "ENTITY_UNIQUE_COUNTER",
-            "description": "Type of deidentification to apply.",
+            "description": "Type of deidentification to apply. `VAULT_TOKEN` is only supported for the following file formats: `txt`, `json`, `csv`, `xml`, `jsonl`, `docx`, `xlsx`, `pptx`, `eml`. For `eml`, vault tokens apply to the headers and body text; each attachment follows its own file format.",
             "format": "enum"
           },
           "destination": {
             "type": "string",
-            "description": "Target destination of the entity to be stored in vault."
+            "description": "Vault destination where detected values of this entity type are stored. For vaults with a schema, specify the table and column in `table.column` format (for example, `persons.name`). For schemaless vaults, specify the token group name (for example, `personTokenGroup`)."
           },
           "transformation": {
             "$ref": "#/components/schemas/Entity_Transformation"
+          },
+          "includePrefix": {
+            "enum": [
+              "YES",
+              "NO"
+            ],
+            "type": "string",
+            "default": "YES",
+            "description": "Whether to include the label as a prefix in the generated token. Only applies when `deidentificationType` is `VAULT_TOKEN`. `NO` returns the raw vault token, and the value can't be re-identified later.",
+            "format": "enum"
+          },
+          "prefixOverride": {
+            "type": "string",
+            "description": "Overrides the default entity-type prefix used in the generated token (for example, `NAAM` instead of `NAME`, producing `[NAAM_<token>]`). Can't be combined with `includePrefix: NO`."
           }
         },
         "description": "Entity detection and deidentification configuration."
@@ -3301,14 +3848,14 @@
             ],
             "type": "string",
             "default": "TEXT_LAYER",
-            "description": "Processing mode of the PDF file.",
+            "description": "Processing mode for the PDF file. `TEXT_LAYER`: processes the PDF's native text layer and replaces detected entities with entity tokens (for example, `[NAME_1]`). Fast and accurate for PDFs with selectable text. `OCR`: processes the PDF as an image using optical character recognition and covers detected content with a gray box. Use for scanned or image-based PDFs. Because `OCR` rasterizes each page, the output PDF file size can be significantly larger than the input.",
             "format": "enum"
           },
           "density": {
             "maximum": 1000,
             "type": "integer",
             "default": 200,
-            "description": "Pixel density at which to process the PDF file.",
+            "description": "Pixel density at which to process the PDF file. Applies only when `processingMode` is `OCR`.",
             "format": "int32"
           },
           "maxResolution": {
@@ -3316,7 +3863,7 @@
             "minimum": 72,
             "type": "integer",
             "default": 3000,
-            "description": "Max resolution at which to process the PDF file.",
+            "description": "Max resolution at which to process the PDF file. Applies only when `processingMode` is `OCR`.",
             "format": "int32"
           }
         },
@@ -3398,6 +3945,18 @@
           "destination": {
             "type": "string",
             "description": "Location of the target file."
+          },
+          "outputFileNameSuffix": {
+            "type": "string",
+            "description": "Suffix of the output file. For example, with outputFileNameSuffix = \"_deidentified\", \"invoice.pdf\" becomes \"invoice_deidentified.pdf\"."
+          },
+          "entitiesDestination": {
+            "type": "string",
+            "description": "Location of the entities output, as \"table.column\". For example, \"documents.entities_json\". Must be in the same table as source. If unset, the entities output is not stored in the vault."
+          },
+          "objectEntitiesDestination": {
+            "type": "string",
+            "description": "Location of the object entities output, as \"table.column\". For example, \"documents.object_entities_json\". Must be in the same table as source. If unset, the object entities output is not stored in the vault."
           }
         },
         "description": "Source and destination file paths for a deidentification job."
@@ -3410,7 +3969,16 @@
             "description": "Value of the processed file."
           },
           "processedFileType": {
-            "enum": [],
+            "enum": [
+              "NONE",
+              "REDACTED_FILE",
+              "REDACTED_TEXT",
+              "ENTITIES",
+              "REIDENTIFIED_FILE",
+              "REDACTED_TRANSCRIPTION",
+              "REDACTED_DEEPGRAM_TRANSCRIPTION_DIARIZE_JSON",
+              "OBJECT_ENTITIES"
+            ],
             "type": "string",
             "description": "Type of the processed file.",
             "format": "enum"
@@ -3439,7 +4007,8 @@
               "dcm",
               "jsonl",
               "zip",
-              "gif"
+              "gif",
+              "eml"
             ],
             "type": "string",
             "description": "Processed file extension.",
@@ -3734,7 +4303,7 @@
             ],
             "type": "string",
             "default": "BLACKBOX",
-            "description": "Method to mask the entities in the image.",
+            "description": "Method used to mask detected entities in the image. `BLUR`: blurs each detected entity so the sensitive content is unreadable while the rest of the image is preserved. `BLACKBOX`: covers each detected entity with a solid black box.",
             "format": "enum"
           }
         },
@@ -3800,7 +4369,7 @@
           "size": {
             "type": "number",
             "description": "Size of the input text(KB).",
-            "format": "float"
+            "format": "double"
           },
           "wordCount": {
             "type": "integer",
@@ -3825,7 +4394,7 @@
           "duration": {
             "type": "number",
             "description": "Total duration processed(seconds).",
-            "format": "float"
+            "format": "double"
           }
         },
         "description": "Performance metrics for the detection and deidentification operation.",
@@ -3836,16 +4405,108 @@
       "RedactionLevel": {
         "type": "object",
         "properties": {
-          "replacePattern": {
+          "tokenGroupName": {
             "type": "string",
-            "description": "Redaction method to apply. For PDB vaults: `MASKED`, `REDACTED`, or `PLAINTEXT`. For FlowDB vaults: the name of the redaction pattern configured in the vault (e.g., `Mask1`)."
+            "description": "Name of the token group whose detokenized values should be masked (e.g., a token in `personTokenGroup` that detokenizes to `John Doe` is masked as `JoXXXe`). Use this for FlowVault."
           },
-          "source": {
+          "entityName": {
+            "enum": [
+              "NONE",
+              "BANK_ACCOUNT",
+              "CREDIT_CARD",
+              "CREDIT_CARD_EXPIRATION",
+              "CVV",
+              "DATE",
+              "DATE_INTERVAL",
+              "DOB",
+              "DRIVER_LICENSE",
+              "EMAIL_ADDRESS",
+              "HEALTHCARE_NUMBER",
+              "IP_ADDRESS",
+              "LOCATION",
+              "NAME",
+              "NUMERICAL_PII",
+              "PHONE_NUMBER",
+              "SSN",
+              "URL",
+              "VEHICLE_ID",
+              "MEDICAL_CODE",
+              "NAME_FAMILY",
+              "NAME_GIVEN",
+              "ACCOUNT_NUMBER",
+              "EVENT",
+              "FILENAME",
+              "GENDER",
+              "LANGUAGE",
+              "LOCATION_ADDRESS",
+              "LOCATION_CITY",
+              "LOCATION_COORDINATE",
+              "LOCATION_COUNTRY",
+              "LOCATION_STATE",
+              "LOCATION_ZIP",
+              "MARITAL_STATUS",
+              "MONEY",
+              "NAME_MEDICAL_PROFESSIONAL",
+              "OCCUPATION",
+              "ORGANIZATION",
+              "ORGANIZATION_MEDICAL_FACILITY",
+              "ORIGIN",
+              "PASSPORT_NUMBER",
+              "PASSWORD",
+              "PHYSICAL_ATTRIBUTE",
+              "POLITICAL_AFFILIATION",
+              "RELIGION",
+              "TIME",
+              "USERNAME",
+              "ZODIAC_SIGN",
+              "BLOOD_TYPE",
+              "CONDITION",
+              "DOSE",
+              "DRUG",
+              "INJURY",
+              "MEDICAL_PROCESS",
+              "STATISTICS",
+              "ROUTING_NUMBER",
+              "CORPORATE_ACTION",
+              "FINANCIAL_METRIC",
+              "PRODUCT",
+              "TREND",
+              "DURATION",
+              "LOCATION_ADDRESS_STREET",
+              "AGE",
+              "SEXUALITY",
+              "EFFECT",
+              "PROJECT",
+              "ORGANIZATION_ID",
+              "DAY",
+              "MONTH",
+              "YEAR",
+              "ALL",
+              "DATE_OF_DEATH",
+              "CREDIT_SCORE",
+              "SSN_IN_AADHAAR"
+            ],
             "type": "string",
-            "description": "Identifies the entity to redact. For PDB vaults: entity name in uppercase (e.g., `SSN`, `NAME`). For FlowDB vaults: token group name (e.g., `tokenGroup1`)."
+            "description": "Entity type whose detokenized values should be shown in plain text, redacted, or masked based on `redactionType` (e.g., a `NAME` entity that detokenizes to `John Doe` is masked as `JoXXXe`). Use this for SkyVault.",
+            "format": "enum"
+          },
+          "redactionType": {
+            "enum": [
+              "DEFAULT",
+              "REDACTED",
+              "MASKED",
+              "PLAIN_TEXT"
+            ],
+            "type": "string",
+            "description": "Redaction method to apply to the detokenized value (e.g., for the value `John Doe`, `MASKED` transforms it into `JoXXXe`, `REDACTED` transforms it into `*REDACTED*`, and `PLAIN_TEXT` keeps it as `John Doe`). Use this for SkyVault.",
+            "format": "enum"
+          },
+          "redactionPattern": {
+            "type": "string",
+            "description": "Redaction method to apply to the detokenized value. Use the name of a redaction pattern configured in the vault (e.g., `personMaskPattern` transforms `John Doe` into `JoXXXe`). Use this for FlowVault."
           }
         },
-        "description": "Specifies a replacement pattern and the entity types it applies to during reidentification."
+        "description": "Specifies a replacement pattern/type and the token group or entity type it applies to during re-identification."
       },
       "ReidentifiedFileOutput": {
         "type": "object",
@@ -3901,8 +4562,7 @@
         "required": [
           "dataSource",
           "value",
-          "vaultId",
-          "dataFormat"
+          "vaultId"
         ],
         "type": "object",
         "properties": {
@@ -3922,32 +4582,17 @@
           },
           "dataFormat": {
             "enum": [
-              "mp3",
-              "wav",
-              "pdf",
               "txt",
               "csv",
               "json",
-              "jpg",
-              "jpeg",
-              "tif",
-              "tiff",
-              "png",
-              "bmp",
-              "xls",
               "xlsx",
-              "doc",
               "docx",
-              "ppt",
               "pptx",
               "xml",
-              "dcm",
-              "jsonl",
-              "zip",
-              "gif"
+              "jsonl"
             ],
             "type": "string",
-            "description": "Format of the input file.",
+            "description": "Format of the input file. Limited to the formats that support the `VAULT_TOKEN` de-identification type, except `eml`: re-identifying an `eml` file isn't supported yet. To re-identify tokens from an email, send its text to the Re-identify String API.",
             "format": "enum"
           },
           "vaultId": {
@@ -3959,7 +4604,7 @@
             "items": {
               "$ref": "#/components/schemas/RedactionLevel"
             },
-            "description": "Replacement patterns applied to entity types during re-identification."
+            "description": "Replacement patterns or types applied to entity types or token groups during re-identification. Specifies a replacement pattern/type and the token group or entity type it applies to during re-identification. Set `tokenGroupName` for FlowVault and `entityName` for SkyVault. Similarly, set `redactionType` for FlowVault and `redactionPattern` for SkyVaultto specify the replacement."
           }
         },
         "description": "Request to reidentify tokens in a file back to their original values.",
@@ -3975,7 +4620,8 @@
               "UNKNOWN",
               "FAILED",
               "SUCCESS",
-              "IN_PROGRESS"
+              "IN_PROGRESS",
+              "QUEUED"
             ],
             "type": "string",
             "description": "Status of the operation.",
@@ -4004,7 +4650,8 @@
               "UNKNOWN",
               "FAILED",
               "SUCCESS",
-              "IN_PROGRESS"
+              "IN_PROGRESS",
+              "QUEUED"
             ],
             "type": "string",
             "description": "Status of the reidentification request.",
@@ -4059,7 +4706,7 @@
         "properties": {
           "vaultId": {
             "type": "string",
-            "description": "ID of the vault used for de-identification."
+            "description": "ID of the vault used for re-identification. Requires the Detect Invoker, Detect Manager, or Vault Owner role for this vault. Re-identifying `vault_token` values also requires a role or policy that separately grants the Detokenization action, unless the caller has the Vault Owner role."
           },
           "text": {
             "type": "string",
@@ -4070,7 +4717,7 @@
             "items": {
               "$ref": "#/components/schemas/RedactionLevel"
             },
-            "description": "Replacement patterns applied to entity types during re-identification."
+            "description": "Replacement patterns or types applied to entity types or token groups during re-identification. Specifies a replacement pattern/type and the token group or entity type it applies to during re-identification. Set exactly one of `tokenGroupName` or `entityName`. Use `tokenGroupName` for FlowVault and `entityName` for SkyVault. Similarly, set exactly one of `redactionType` or `redactionPattern` to specify the replacement."
           }
         },
         "description": "Request to reidentify tokens in a string back to their original values.",
@@ -4403,11 +5050,93 @@
             "enum": [
               "entity_unq_counter",
               "entity_only",
-              "vault_token"
+              "vault_token",
+              "mask"
             ],
             "type": "string",
             "description": "Default token type to generate for detected entities.",
             "format": "enum"
+          },
+          "mask": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with a fixed mask character, preserving the original length (e.g., `####`)."
           }
         },
         "description": "Mapping of token types to detected entities.",
@@ -4419,17 +5148,21 @@
         "type": "object",
         "properties": {
           "minDays": {
+            "maximum": 2147483647,
+            "minimum": -2147483648,
             "type": "integer",
             "description": "Minimum number of days to shift dates.",
             "format": "int32"
           },
           "maxDays": {
+            "maximum": 2147483647,
+            "minimum": -2147483648,
             "type": "integer",
             "description": "Maximum number of days to shift dates.",
             "format": "int32"
           }
         },
-        "description": "Shifts detected date values by a random number of days within the given range.",
+        "description": "Shifts detected date values by a random number of days within the given range. Negative values shift dates backward and positive values shift them forward.",
         "x-visibility": [
           "external"
         ]
@@ -4973,11 +5706,93 @@
           "default": {
             "enum": [
               "entity_unq_counter",
-              "entity_only"
+              "entity_only",
+              "mask"
             ],
             "type": "string",
             "description": "Default token type to generate for detected entities.",
             "format": "enum"
+          },
+          "mask": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with a fixed mask character, preserving the original length (e.g., `####`)."
           }
         },
         "description": "Mapping of token types to detected entities.",
@@ -5153,11 +5968,93 @@
           "default": {
             "enum": [
               "entity_unq_counter",
-              "entity_only"
+              "entity_only",
+              "mask"
             ],
             "type": "string",
             "description": "Default token type to generate for detected entities.",
             "format": "enum"
+          },
+          "mask": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with a fixed mask character, preserving the original length (e.g., `####`)."
           }
         },
         "description": "Mapping of token types to detected entities.",
@@ -5333,11 +6230,93 @@
           "default": {
             "enum": [
               "entity_unq_counter",
-              "entity_only"
+              "entity_only",
+              "mask"
             ],
             "type": "string",
             "description": "Default token type to generate for detected entities.",
             "format": "enum"
+          },
+          "mask": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with a fixed mask character, preserving the original length (e.g., `####`)."
           }
         },
         "description": "Mapping of token types to detected entities.",
@@ -5513,11 +6492,93 @@
           "default": {
             "enum": [
               "entity_unq_counter",
-              "entity_only"
+              "entity_only",
+              "mask"
             ],
             "type": "string",
             "description": "Default token type to generate for detected entities.",
             "format": "enum"
+          },
+          "mask": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with a fixed mask character, preserving the original length (e.g., `####`)."
           }
         },
         "description": "Mapping of token types to detected entities.",
@@ -5693,11 +6754,93 @@
           "default": {
             "enum": [
               "entity_unq_counter",
-              "entity_only"
+              "entity_only",
+              "mask"
             ],
             "type": "string",
             "description": "Default token type to generate for detected entities.",
             "format": "enum"
+          },
+          "mask": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with a fixed mask character, preserving the original length (e.g., `####`)."
           }
         },
         "description": "Mapping of token types to detected entities.",
@@ -5787,7 +6930,7 @@
               "format": "enum",
               "maxLength": 70
             },
-            "description": "Entity types to replace with vault tokens. Only supported for CSV file types."
+            "description": "Entity types to replace with vault tokens. Only supported for `csv` & `xlsx` file types."
           },
           "entity_only": {
             "type": "array",
@@ -5955,11 +7098,93 @@
             "enum": [
               "entity_unq_counter",
               "entity_only",
-              "vault_token"
+              "vault_token",
+              "mask"
             ],
             "type": "string",
             "description": "Default token type to generate for detected entities. `vault_token` is only supported for CSV files.",
             "format": "enum"
+          },
+          "mask": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with a fixed mask character, preserving the original length (e.g., `####`)."
           }
         },
         "description": "Mapping of token types to detected entities.",
@@ -6049,7 +7274,7 @@
               "format": "enum",
               "maxLength": 70
             },
-            "description": "Entity types to replace with vault tokens. Not supported for audio, document, image, presentation, or most spreadsheet file types."
+            "description": "Entity types to replace with vault tokens. `vault_token` is only supported for the following file formats: `txt`, `json`, `csv`, `xml`, `jsonl`, `docx`, `xlsx`, `pptx`."
           },
           "entity_only": {
             "type": "array",
@@ -6217,11 +7442,93 @@
             "enum": [
               "entity_unq_counter",
               "entity_only",
-              "vault_token"
+              "vault_token",
+              "mask"
             ],
             "type": "string",
             "description": "Default token type to generate for detected entities. `vault_token` isn't supported for audio, document, image, presentation, or most spreadsheet file types.",
             "format": "enum"
+          },
+          "mask": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "age",
+                "bank_account",
+                "credit_card",
+                "credit_card_expiration",
+                "cvv",
+                "date",
+                "date_interval",
+                "dob",
+                "driver_license",
+                "email_address",
+                "healthcare_number",
+                "ip_address",
+                "location",
+                "name",
+                "numerical_pii",
+                "phone_number",
+                "ssn",
+                "url",
+                "vehicle_id",
+                "medical_code",
+                "name_family",
+                "name_given",
+                "account_number",
+                "event",
+                "filename",
+                "gender",
+                "language",
+                "location_address",
+                "location_city",
+                "location_coordinate",
+                "location_country",
+                "location_state",
+                "location_zip",
+                "marital_status",
+                "money",
+                "name_medical_professional",
+                "occupation",
+                "organization",
+                "organization_medical_facility",
+                "origin",
+                "passport_number",
+                "password",
+                "physical_attribute",
+                "political_affiliation",
+                "religion",
+                "time",
+                "username",
+                "zodiac_sign",
+                "blood_type",
+                "condition",
+                "dose",
+                "drug",
+                "injury",
+                "medical_process",
+                "statistics",
+                "routing_number",
+                "corporate_action",
+                "financial_metric",
+                "product",
+                "trend",
+                "duration",
+                "location_address_street",
+                "all",
+                "sexuality",
+                "effect",
+                "project",
+                "organization_id",
+                "day",
+                "month",
+                "year"
+              ],
+              "type": "string",
+              "format": "enum",
+              "maxLength": 70
+            },
+            "description": "Entity types to replace with a fixed mask character, preserving the original length (e.g., `####`)."
           }
         },
         "description": "Mapping of token types to detected entities.",

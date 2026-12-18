@@ -42,6 +42,9 @@ The agent invokes the relevant skill automatically when it fits what you're work
 | Inventory Sensitive Data | `/skyflow-skills:inventory-sensitive-data` |
 | Plan Skyflow Implementation | `/skyflow-skills:plan-skyflow-implementation` |
 | Create Vault | `/skyflow-skills:create-vault` |
+| Create Flow Vault | `/skyflow-skills:create-flow-vault` |
+| De-identify Sensitive Data | `/skyflow-skills:deidentify-sensitive-data` |
+| Run Pipelines | `/skyflow-skills:run-pipelines` |
 | Call REST APIs | `/skyflow-skills:call-rest-apis` |
 | Migrate SDK V1 to V2 | `/skyflow-skills:migrate-sdk-v1-to-v2` |
 | Quickstart: Node.js | `/skyflow-skills:quickstart-node` |
@@ -71,11 +74,29 @@ The **plan-skyflow-implementation** skill guides you through planning a complete
 
 The **create-vault** skill guides you through creating Skyflow vaults programmatically using the Management API. It covers three approaches: using pre-built templates (Quickstart, Payment, PIIData, CustomerIdentity, Plaid), uploading a custom schema, or starting from scratch. The skill includes complete API examples for listing templates, creating vaults, and updating schemas, along with comprehensive documentation on configuring field tags for tokenization policies, redaction/DLP settings, validation rules, and compliance classifications (GDPR, CCPA, HIPAA, etc.). Sample vault schemas are provided for common use cases like payment processing, customer identity management, and PII storage.
 
+### Create Flow Vault
+
+**Claude Code slash command:** `/skyflow-skills:create-flow-vault`
+
+The **create-flow-vault** skill guides you through designing and creating a Flow Vault, Skyflow's next-generation vault. It covers schema design (tables, unique and composite keys, column data types including JSON and file columns), token group design (deterministic or non-deterministic tokens, format-preserving tokens, right to forget, transient tokens), redactions and hashing, validating a schema with a dry run, setting up policies, roles, and service accounts, and a first insert, read, detokenize, and query round trip. Sample schemas cover customer PII, KYC documents with file columns, and JSON profiles.
+
+### De-identify Sensitive Data
+
+**Claude Code slash command:** `/skyflow-skills:deidentify-sensitive-data`
+
+The **deidentify-sensitive-data** skill walks through protecting sensitive data in text, documents, images, and audio with Skyflow Detect v2. It helps you choose the right pattern (real-time text, individual files, automatic de-identification of vault file columns with triggers, or bulk processing with pipelines), pick entity types using recommended PII, PCI, and PHI groups, choose de-identification types and whether results must be restorable, create a stored Detect configuration, poll asynchronous runs, re-identify, and protect LLM prompts end to end. Supporting references cover entity types and per-format file and media options.
+
+### Run Pipelines
+
+**Claude Code slash command:** `/skyflow-skills:run-pipelines`
+
+The **run-pipelines** skill helps you move large volumes of data into, out of, or through Skyflow with Pipelines. It helps you choose between the Data API, Pipelines, the Detect API, and triggers, pick a pipeline action (import, update, tokenize, detokenize, de-identify, transfer, export), set up S3 or SFTP access and PGP encryption keys, create and run pipelines, monitor runs, and handle report and error files. Recipes cover bulk-loading a CSV into a vault, producing a tokenized copy of a file, detokenizing a file for a partner, and bulk de-identifying a bucket of documents with Detect.
+
 ### Call REST APIs
 
 **Claude Code slash command:** `/skyflow-skills:call-rest-apis`
 
-The **call-rest-apis** skill provides expertise on Skyflow REST APIs including management APIs, data APIs, and detect APIs. It covers API endpoints, request/response formats, authentication methods, and code examples. The skill includes an API quick reference table, OpenAPI specifications for data, detect, and management APIs, authentication guidance for bearer tokens and service accounts, error handling patterns, rate limiting information, and links to SDK documentation.
+The **call-rest-apis** skill provides expertise on Skyflow REST APIs: the Data API for classic vaults, the Flow Vault APIs, the Detect v2 APIs and stored Detect configurations, the Pipelines APIs, and the Management API. It starts by routing you to the right API and host, then covers endpoints, request and response formats, authentication, errors, and copy-pastable curl examples checked against the bundled OpenAPI specifications. It also includes a guide for migrating deprecated Detect v1 calls to v2.
 
 ### Migrate SDK V1 to V2
 

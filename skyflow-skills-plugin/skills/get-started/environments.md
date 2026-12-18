@@ -26,6 +26,17 @@ If you're not sure, the **`-preview` suffix means sandbox**. Trial and productio
 - **Data & Detect APIs** (insert, tokenize, detokenize, de-identify) use your **vault URL** — the per-vault `<clusterId>.vault.*` host.
 - `<clusterId>` is the subdomain of your vault URL (e.g. for `https://ebfc9bee4242.vault.skyflowapis.com`, the cluster ID is `ebfc9bee4242`).
 
+## Flow Vault hosts
+
+Flow Vault, Skyflow's next-generation vault, uses its own hosts instead of the `<clusterId>.vault.*` vault URL:
+
+| Account type | Data host (records, tokens, query, files) | Control-plane host (vaults, policies, roles, service accounts, auth) |
+| --- | --- | --- |
+| **Trial / Production** | `https://<identifier>.skyvault.skyflowapis.com` | `https://<identifier>.skyflowapis.com` |
+| **Sandbox** | `https://<identifier>.skyvault.skyflowapis-preview.com` | `https://<identifier>.skyflowapis-preview.com` |
+
+Suggested variables: `FLOW_VAULT_URL` (data host) and `FLOW_MANAGEMENT_URL` (control-plane host). Every Flow Vault call also sends `X-SKYFLOW-ACCOUNT-ID`. See the **create-flow-vault** skill.
+
 > **Always confirm the exact URLs from Studio.** This table is the usual mapping, but Studio is the source of truth — copy the real values rather than reconstructing them from memory.
 
 ## Find your IDs and URLs in Studio
@@ -45,6 +56,9 @@ export SKYFLOW_ACCOUNT_ID=<account-id>
 export WORKSPACE_ID=<workspace-id>
 export VAULT_ID=<vault-id>
 export VAULT_URL=<vault-url>
+# Flow Vault only:
+export FLOW_VAULT_URL=<flow-vault-data-host>          # https://<identifier>.skyvault.skyflowapis.com
+export FLOW_MANAGEMENT_URL=<flow-vault-control-host>  # https://<identifier>.skyflowapis.com
 export SKYFLOW_BEARER_TOKEN=<token>   # see credentials.md
 ```
 
@@ -76,3 +90,5 @@ export SKYFLOW_BEARER_TOKEN=<token>   # see credentials.md
 | Calls hit the wrong data / vault | Mixed `skyflowapis.com` and `skyflowapis-preview.com` hosts | Use one environment's hosts consistently; copy URLs from Studio |
 | `404` on Management calls | Wrong `manage.*` host for your account type | Sandbox uses `manage.skyflowapis-preview.com`; trial/prod use `manage.skyflowapis.com` |
 | Vault operations fail | Using the Management host for Data/Detect calls | Data & Detect use the **vault URL**, not `manage.*` |
+| Flow Vault calls return 404 | Sent a data call to the control-plane host, or a classic `/v1/vaults/...` path to a Flow Vault | Records, tokens, query, and files go to the `.skyvault.` host; see the **call-rest-apis** skill |
+| Detect v2 calls return 404 "V2 APIs are not Implemented" | Detect v2 isn't enabled for the account | Contact Skyflow to enable it |

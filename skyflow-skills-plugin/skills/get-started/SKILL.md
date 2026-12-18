@@ -40,6 +40,8 @@ Ask: **"Do you already have a Skyflow account?"**
 
 Record for the session: account type, Management base URL, Vault URL, Account ID, Vault ID.
 
+**Flow Vault?** If the vault's URL contains `.skyvault.`, it's a Flow Vault. Flow Vault uses two hosts — a data host (`https://<identifier>.skyvault.skyflowapis.com`) and a control-plane host (`https://<identifier>.skyflowapis.com`) — so record both. See [environments.md](environments.md#flow-vault-hosts).
+
 Full detail, per-environment cautions, and how to find each ID → [environments.md](environments.md).
 
 ---
@@ -91,7 +93,7 @@ Propose these options and let the user pick (they can combine):
 - **B. Plan a full implementation** — design the vault, data model, and integration before building.
 - **C. Build a POC / prototype** — get something working fast, correctness over polish.
 - **D. Build a production-ready integration** — do it properly: security, access controls, real credentials.
-- **E. A specific task** — e.g. create a vault, collect data in the browser, tokenize records, de-identify text/LLM data, or migrate an existing SDK.
+- **E. A specific task** — e.g. create a vault (classic or Flow Vault), collect data in the browser, tokenize records, de-identify text, documents, or LLM data, bulk-load or bulk-de-identify files, or migrate an existing SDK.
 - **F. Find my sensitive data** — inventory what sensitive data the system holds and where it flows, before deciding what to protect. No account needed.
 
 ---
@@ -116,10 +118,12 @@ Match the goal to the skill and load it. All skills below ship in this same `sky
 | Find what sensitive data you have and where it flows (no account needed) | **inventory-sensitive-data** | plan-skyflow-implementation |
 | Plan a full implementation / architecture | **plan-skyflow-implementation** | inventory-sensitive-data, create-vault, call-rest-apis |
 | Create or design a vault (schema, tokenization, redaction) | **create-vault** | call-rest-apis |
+| Create or design a **Flow Vault** (token groups, policies, files) | **create-flow-vault** | call-rest-apis |
 | Call the Skyflow REST APIs directly (curl/HTTP) | **call-rest-apis** | skyflow-developer-mcp |
 | Integrate a Node.js / backend service | **quickstart-node** | call-rest-apis, migrate-sdk-v1-to-v2 |
 | Collect sensitive data in the browser (Elements) | **quickstart-js-browser** | create-vault |
-| De-identify PII in text or protect LLM prompts (Detect) | **call-rest-apis** (Detect) | skyflow-runtime-mcp |
+| De-identify PII in text, documents, images, or audio, or protect LLM prompts (Detect) | **deidentify-sensitive-data** | call-rest-apis, skyflow-runtime-mcp |
+| Load, tokenize, detokenize, or de-identify data in bulk (files in S3 or SFTP) | **run-pipelines** | deidentify-sensitive-data, call-rest-apis |
 | Upgrade an existing V1 SDK integration | **migrate-sdk-v1-to-v2** | — |
 | Look things up live (docs, resources, skills) | **skyflow-developer-mcp** (MCP plugin) | — |
 
